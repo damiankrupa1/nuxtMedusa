@@ -61,8 +61,6 @@ export const useFetchProductByHandle = (handle: string) => {
 // with a single variant starts fully selected; otherwise the first value of a
 // color option is preselected (the design shows "Kolor: Ecru" chosen), and
 // the shopper still has to pick the rest, e.g. the size.
-// TODO(#59): confirm the color preselection; the design only shows the
-// selected state, not what a fresh page starts with.
 export const useVariantSelection = (product: () => StoreProduct) => {
   const selectedOptions = ref<Record<string, string> | null>(null)
 

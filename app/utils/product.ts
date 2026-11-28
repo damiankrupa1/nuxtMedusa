@@ -125,7 +125,7 @@ export function isVariantInStock(
 // "new" flag or tag (see missing-medusa-api-data), so the badge is derived
 // from `created_at`.
 // TODO(#58): replace with a real flag from the backend
-// (damiankrupa1/medusaDemo#25). TODO(#59): confirm the 30 days.
+// (damiankrupa1/medusaDemo#25). The 30 days were accepted by the owner (#59).
 export const NEW_PRODUCT_DAYS = 30
 
 export const isSizeOption = (option: { title: string }) =>

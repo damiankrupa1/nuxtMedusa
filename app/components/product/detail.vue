@@ -7,8 +7,8 @@ defineProps<{
 </script>
 
 <!--
-  TODO(#59): the design is 1440px wide only. Below `lg` the gallery stacks
-  above the panel; confirm that layout or get a mobile design.
+  The design is 1440px wide only. Below `lg` the gallery stacks above the
+  panel; the owner accepted that layout (#59), a designer can still replace it.
 -->
 <template>
   <section
