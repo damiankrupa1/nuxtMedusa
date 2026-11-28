@@ -41,9 +41,9 @@ const swatchColor = (value: string) => getSwatchColor(value)
       <slot name="action" />
     </div>
     <!--
-      TODO(#59): the design has no unavailable state; a sold-out value is
-      disabled and struck through (colors dimmed). The border is --color-line
-      (#dcdad2), the design's is #dcd8d0.
+      The design has no unavailable state; a sold-out value is disabled and
+      struck through (colors dimmed), as the owner confirmed (#59). The border
+      is --color-line (#dcdad2), the design's is #dcd8d0; kept.
     -->
     <div role="group" :aria-labelledby="labelId" class="flex flex-wrap gap-2.5">
       <button

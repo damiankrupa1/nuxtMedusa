@@ -82,15 +82,15 @@ const isSaved = computed(() => wishlist.has(product.id))
   <div class="flex flex-col">
     <!--
       TODO(#58): mock. Medusa has no brand field (damiankrupa1/medusaDemo#25),
-      so every product shows the same brand. TODO(#59): the design has no link
-      to the collection here; the old one was dropped, confirm or restore it.
+      so every product shows the same brand. The design has no link to the
+      collection here; the old one was dropped, as the owner confirmed (#59).
     -->
     <p
       class="text-[11px] font-medium uppercase leading-[1.5] tracking-[1.3px] text-color-accent"
     >
       {{ $t('product.brand') }}
     </p>
-    <!-- TODO(#59): the design's title is 44px, this size renders 48px. -->
+    <!-- The design's title is 44px, this size renders 48px; kept (#59). -->
     <AppHeading as="h1" variant="display" class="mt-3">
       {{ product.title }}
     </AppHeading>
@@ -111,7 +111,7 @@ const isSaved = computed(() => wishlist.has(product.id))
       />
     </div>
     <!--
-      TODO(#59): shown for every region, wrong where prices are net. Moves to
+      TODO(#127): shown for every region, wrong where prices are net. Moves to
       the ProductPageInfo Global (damiankrupa1/simple-landing-page-nuxt#28).
     -->
     <p class="mt-0.5 text-[10px] leading-[1.5] text-color-muted">
@@ -151,7 +151,7 @@ const isSaved = computed(() => wishlist.has(product.id))
     </p>
 
     <div class="mt-6 flex gap-3">
-      <!-- TODO(#59): the design's button is 54px high with 13px text. -->
+      <!-- The design's button is 54px high with 13px text; kept 48px/12px (#59). -->
       <AppButtonPrimary
         class="flex-1"
         block
@@ -176,7 +176,7 @@ const isSaved = computed(() => wishlist.has(product.id))
 
     <!--
       Always mounted, so a change of the selected variant is announced.
-      TODO(#59): the 1–2 working days is a static promise for every product;
+      TODO(#127): the 1–2 working days is a static promise for every product;
       it moves to the ProductPageInfo Global
       (damiankrupa1/simple-landing-page-nuxt#28) or a backend lead time.
     -->

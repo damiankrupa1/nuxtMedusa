@@ -19,7 +19,7 @@ const activeImage = computed(() => images.value[activeIndex.value])
 const pad = (value: number) => String(value).padStart(2, '0')
 
 // TODO(#58): mock. Derived from `created_at`; Medusa has no "new" flag
-// (damiankrupa1/medusaDemo#25). TODO(#59): confirm the 30-day threshold.
+// (damiankrupa1/medusaDemo#25). The 30-day threshold was accepted (#59).
 const showBadge = computed(() => isNewProduct(product))
 
 // TODO(#58): the gallery does not follow the selected color: Medusa images are
