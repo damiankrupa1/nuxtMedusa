@@ -25,6 +25,12 @@ export const hasStripe = (process.env.E2E_STRIPE_KEY ?? '') !== ''
 export const skipBuild = process.env.E2E_SKIP_BUILD === '1'
 export const allBrowsers = process.env.E2E_ALL_BROWSERS === '1'
 
+// Milliseconds Playwright waits after every browser action, so a headed run
+// (`--headed --workers=1`) can be followed by eye. 0 (the default) is full speed.
+const slowMoInput = Number(process.env.E2E_SLOWMO ?? '')
+export const slowMo =
+  Number.isFinite(slowMoInput) && slowMoInput > 0 ? slowMoInput : 0
+
 // Without a Medusa the app is still built (robots.txt and the CMS proxy don't
 // need it) and pointed at a port nothing listens on, so a developer's own
 // Medusa on :9000 is never hit by accident.

@@ -1,11 +1,6 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from '#ui/types'
 import type AppStatusMessage from '~/components/app/status-message.vue'
-import {
-  buildNewsletterSchema,
-  createNewsletterForm,
-  type NewsletterForm,
-} from '~/types/newsletter'
+import { buildNewsletterSchema, createNewsletterForm } from '~/types/newsletter'
 
 const { title } = useAppConfig()
 const { t } = useI18n()
@@ -18,7 +13,7 @@ const successMessage = ref<InstanceType<typeof AppStatusMessage> | null>(null)
 
 // No newsletter backend/composable exists in this codebase — see
 // missing-medusa-api-data skill. Presentational only, no network call.
-const onSubmit = async (_event: FormSubmitEvent<NewsletterForm>) => {
+const onSubmit = async () => {
   submitted.value = true
   // The form, and the submit button that had focus, is gone now.
   await nextTick()
