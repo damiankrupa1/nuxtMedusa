@@ -77,12 +77,17 @@ export const signinRequestSchema = buildSigninSchema()
 
 export const registerRequestSchema = buildRegisterSchema()
 
-// Profile update (server/api/customers/me.post.ts). No form collects it yet,
-// so it reuses the registration rules for the fields Medusa's store API lets
-// a customer change; anything else (email, password, metadata) is dropped
-// instead of being forwarded to Medusa.
-export const updateCustomerRequestSchema = registerRequestSchema
-  .pick({ first_name: true, last_name: true, phone: true })
-  .partial()
+// Profile update: the "My details" form of the account and
+// server/api/customers/me.post.ts share one definition, like the sign-in and
+// register forms. It reuses the registration rules for the fields Medusa's
+// store API lets a customer change; anything else (email, password, metadata)
+// is dropped instead of being forwarded to Medusa. The e-mail is the sign-in
+// identity, so changing it is a flow of its own.
+export const buildUpdateCustomerSchema = (t?: (key: string) => string) =>
+  buildRegisterSchema(t)
+    .pick({ first_name: true, last_name: true, phone: true })
+    .partial()
+
+export const updateCustomerRequestSchema = buildUpdateCustomerSchema()
 
 export type UpdateCustomerData = z.infer<typeof updateCustomerRequestSchema>
