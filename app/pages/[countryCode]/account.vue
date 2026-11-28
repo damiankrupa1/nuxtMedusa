@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { useFetchCustomer, useLogoutCustomer } from '~/composables/customer'
 
+// The account's frame (#123, #124): the sign-in form for a visitor without a
+// session, otherwise the heading, the sections' navigation and the section
+// itself (a nested route: `account/index.vue` My details, `account/orders`).
+// Per visitor and never `cdnCache`; `noindex` here covers every section.
 definePageMeta({
   layout: 'default',
 })
 
 const { t } = useI18n()
+const route = useRoute()
 
 useHead({
   title: t('pages.account.title'),
@@ -19,58 +24,116 @@ const mode = ref<'signin' | 'register'>('signin')
 
 const { status, data: customerData } = useFetchCustomer()
 const { mutate: logout } = useLogoutCustomer()
-const isAuthenticated = computed(() => !!customerData.value?.customer)
+const customer = computed(() => customerData.value?.customer ?? null)
+
+const detailsLink = useCountryLink({ name: 'countryCode-account' })
+const ordersLink = useCountryLink({ name: 'countryCode-account-orders' })
+
+// "Orders" stays the active section on an order's own page
+const isOrdersSection = computed(() =>
+  String(route.name).startsWith('countryCode-account-orders'),
+)
+
+const sections = computed(() => [
+  {
+    id: 'details',
+    label: t('pages.account.tabs.details'),
+    to: detailsLink.value,
+    active: !isOrdersSection.value,
+  },
+  {
+    id: 'orders',
+    label: t('pages.account.tabs.orders'),
+    to: ordersLink.value,
+    active: isOrdersSection.value,
+  },
+])
 </script>
 
 <template>
-  <UContainer class="py-32">
-    <div class="min-h-[40vh] flex items-center justify-center">
-      <div v-if="status === 'pending'" class="text-center">
+  <UContainer v-if="status === 'pending'" class="py-32">
+    <div class="min-h-[40vh] flex items-center justify-center text-center">
+      <div>
         <UIcon
           name="i-heroicons-arrow-path"
           class="animate-spin h-8 w-8 mx-auto mb-4"
         />
         <p>{{ $t('pages.account.loading') }}</p>
       </div>
+    </div>
+  </UContainer>
+
+  <div v-else-if="customer">
+    <UContainer class="pt-[26px]">
+      <nav
+        :aria-label="$t('pages.account.breadcrumb')"
+        class="flex items-center gap-2.5 text-[10px]"
+      >
+        <AppLink to="/" class="text-color-muted">
+          {{ $t('app.header.home') }}
+        </AppLink>
+        <span class="text-color-muted" aria-hidden="true">/</span>
+        <span class="text-color-muted" aria-current="page">
+          {{ $t('pages.account.heading') }}
+        </span>
+      </nav>
 
       <div
-        v-else-if="isAuthenticated && customerData?.customer"
-        class="w-full max-w-md p-6 bg-white shadow-md rounded-lg"
+        class="flex flex-col gap-6 pb-10 pt-8 sm:flex-row sm:items-end sm:justify-between"
       >
-        <h1 class="text-2xl font-semibold mb-6 text-center">
-          {{ $t('pages.account.heading') }}
-        </h1>
+        <AppSectionIntro
+          as="h1"
+          size="lg"
+          :eyebrow="$t('pages.account.eyebrow')"
+          :heading="$t('pages.account.heading')"
+        >
+          {{ $t('pages.account.signedInAs') }}
+          <span class="text-color-ink">{{ customer.email }}</span>
+        </AppSectionIntro>
 
-        <div class="space-y-4">
-          <div class="flex justify-between">
-            <span class="font-medium">{{ $t('pages.account.name') }}</span>
-            <span
-              >{{ customerData.customer.first_name }}
-              {{ customerData.customer.last_name }}</span
-            >
-          </div>
+        <AppButtonPrimary class="self-start" @click="logout">
+          {{ $t('pages.account.signOut') }}
+        </AppButtonPrimary>
+      </div>
+    </UContainer>
 
-          <div class="flex justify-between">
-            <span class="font-medium">{{ $t('pages.account.email') }}</span>
-            <span>{{ customerData.customer.email }}</span>
-          </div>
+    <UContainer class="pb-16">
+      <div
+        class="flex flex-col gap-8 border-t border-color-line pt-8 lg:flex-row lg:gap-16"
+      >
+        <nav
+          :aria-label="$t('pages.account.navLabel')"
+          class="lg:w-[220px] lg:shrink-0"
+        >
+          <ul class="flex gap-6 text-[13px] lg:flex-col lg:gap-3">
+            <li v-for="section in sections" :key="section.id">
+              <NuxtLink
+                v-if="section.to"
+                :to="section.to"
+                :aria-current="section.active ? 'page' : undefined"
+                class="underline-offset-4 outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+                :class="
+                  section.active
+                    ? 'font-medium text-color-ink underline'
+                    : 'text-color-muted'
+                "
+              >
+                {{ section.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </nav>
 
-          <div class="flex justify-between">
-            <span class="font-medium">{{ $t('pages.account.phone') }}</span>
-            <span>{{
-              customerData.customer.phone || $t('pages.account.notProvided')
-            }}</span>
-          </div>
-        </div>
-
-        <div class="mt-8 text-center">
-          <UButton color="primary" @click="logout">
-            {{ $t('pages.account.signOut') }}
-          </UButton>
+        <div class="min-w-0 max-w-[720px] flex-1">
+          <NuxtPage />
         </div>
       </div>
+    </UContainer>
+  </div>
 
-      <Transition v-else name="fade" mode="out-in">
+  <UContainer v-else class="py-32">
+    <div class="min-h-[40vh] flex items-center justify-center">
+      <Transition name="fade" mode="out-in">
         <AuthSigninForm
           v-if="mode === 'signin'"
           :key="'signin'"

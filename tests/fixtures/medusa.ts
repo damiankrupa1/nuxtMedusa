@@ -55,3 +55,45 @@ export const medusaCustomerResponse = {
     addresses: [],
   },
 }
+
+// StoreOrderListResponse from `GET /store/orders` (Medusa 2.19): the list
+// route's default fields plus the `items`, `payment_status` and
+// `fulfillment_status` its workflow always adds. Totals are in the currency's
+// major unit.
+export const medusaOrderListResponse = {
+  orders: [
+    {
+      id: 'order_01KDEMO0000000000000000001',
+      status: 'pending',
+      summary: { current_order_total: 199, original_order_total: 199 },
+      display_id: 12,
+      custom_display_id: null,
+      total: 199,
+      currency_code: 'pln',
+      metadata: null,
+      created_at: '2026-11-20T23:30:00.000Z',
+      updated_at: '2026-11-20T23:30:00.000Z',
+      payment_status: 'captured',
+      fulfillment_status: 'shipped',
+      items: [
+        {
+          id: 'ordli_01KDEMO0000000000000000001',
+          title: 'Linen shirt',
+          quantity: 2,
+          thumbnail: null,
+          unit_price: 99.5,
+        },
+        {
+          id: 'ordli_01KDEMO0000000000000000002',
+          title: 'Wool scarf',
+          quantity: 1,
+          thumbnail: 'https://cdn.example.com/scarf.jpg',
+          unit_price: 0,
+        },
+      ],
+    },
+  ],
+  count: 1,
+  offset: 0,
+  limit: 10,
+}
