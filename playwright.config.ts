@@ -6,6 +6,7 @@ import {
   hasMedusa,
   hasStripe,
   skipBuild,
+  slowMo,
 } from '~~/tests/e2e/support/env'
 import { assertSafeE2eEnvironment } from '~~/tests/e2e/support/safety'
 
@@ -46,6 +47,7 @@ export default defineConfig({
 
   use: {
     baseURL: appUrl,
+    launchOptions: { slowMo },
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
