@@ -27,7 +27,7 @@ const email = computed(() => footer.value?.contact?.email ?? null)
       {{ $t('product.delivery.help') }}
       <a
         :href="`mailto:${email}`"
-        class="underline underline-offset-2 outline-offset-2 hover:text-color-ink focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+        class="underline underline-offset-2 hover:text-color-ink focus-ring"
       >
         {{ $t('product.delivery.helpLink') }}
       </a>

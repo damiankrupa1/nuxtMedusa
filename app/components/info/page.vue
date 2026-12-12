@@ -64,7 +64,7 @@ const showContact = computed(
             <li v-for="section in content.sections" :key="section.anchor">
               <a
                 :href="`#${section.anchor}`"
-                class="text-color-ink underline-offset-2 outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+                class="text-color-ink underline-offset-2 hover:underline focus-ring"
               >
                 {{ section.heading }}
               </a>
