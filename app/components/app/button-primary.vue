@@ -1,10 +1,12 @@
 <script lang="ts" setup>
-const { country } = useCountry()
+import type { AppLinkTarget } from '~/types/link'
 
 const { to, inverted } = defineProps<{
   type?: 'button' | 'submit' | 'reset'
-  // A path without the country prefix, like AppLink's.
-  to?: string
+  // Like AppLink's: a path without the country prefix (`/store`) or a named
+  // route without `countryCode` (`{ name: 'countryCode-store' }`, which
+  // typedPages checks).
+  to?: AppLinkTarget
   loading?: boolean
   disabled?: boolean
   block?: boolean
@@ -13,7 +15,7 @@ const { to, inverted } = defineProps<{
   inverted?: boolean
 }>()
 
-const link = computed(() => (to ? `/${country.value?.iso_2}${to}` : undefined))
+const link = useCountryLink(() => to)
 
 // Every state is set explicitly, so the theme's neutral solid colors
 // (--ui-bg-inverted while hovered, disabled or loading) never show through.

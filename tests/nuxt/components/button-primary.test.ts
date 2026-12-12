@@ -39,6 +39,47 @@ describe('button-primary component in Nuxt', () => {
     expect(wrapper.get('a').attributes('href')).toBe('/pl/store')
   })
 
+  it('links to a named route in the current country', async () => {
+    const wrapper = await mountWithCountry(
+      ButtonPrimary,
+      { to: { name: 'countryCode-store' } },
+      'Shop now',
+    )
+
+    expect(wrapper.get('a').attributes('href')).toBe('/pl/store')
+  })
+
+  it('links to a named route with params', async () => {
+    const wrapper = await mountWithCountry(
+      ButtonPrimary,
+      {
+        to: {
+          name: 'countryCode-products-handle',
+          params: { handle: 'linen-shirt' },
+        },
+      },
+      'Shop now',
+    )
+
+    expect(wrapper.get('a').attributes('href')).toBe('/pl/products/linen-shirt')
+  })
+
+  it('stays a plain button for a route with a missing param', async () => {
+    const wrapper = await mountWithCountry(
+      ButtonPrimary,
+      {
+        to: {
+          name: 'countryCode-products-handle',
+          params: { handle: '' },
+        },
+      },
+      'Shop now',
+    )
+
+    expect(wrapper.find('a').exists()).toBe(false)
+    expect(wrapper.get('button').text()).toBe('Shop now')
+  })
+
   it('passes button attributes and caller classes to Nuxt UI', async () => {
     const wrapper = await mountWithCountry(
       ButtonPrimary,
