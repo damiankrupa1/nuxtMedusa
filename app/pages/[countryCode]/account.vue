@@ -25,6 +25,10 @@ const mode = ref<'signin' | 'register'>('signin')
 const { status, data: customerData } = useFetchCustomer()
 const { mutate: logout } = useLogoutCustomer()
 const customer = computed(() => customerData.value?.customer ?? null)
+// The spinner is for the first answer only (`!customerData` in the template).
+// Saving the details, like any refresh of `customer`, sets the status to
+// pending again, and swapping the section for the spinner then would unmount
+// it and lose its state, such as the "saved" message.
 
 const detailsLink = useCountryLink({ name: 'countryCode-account' })
 const ordersLink = useCountryLink({ name: 'countryCode-account-orders' })
@@ -51,7 +55,7 @@ const sections = computed(() => [
 </script>
 
 <template>
-  <UContainer v-if="status === 'pending'" class="py-32">
+  <UContainer v-if="status === 'pending' && !customerData" class="py-32">
     <div class="min-h-[40vh] flex items-center justify-center text-center">
       <div>
         <UIcon
