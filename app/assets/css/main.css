@@ -106,3 +106,23 @@ body {
 @utility text-color-sage {
   color: var(--color-sage);
 }
+
+/*
+ * The storefront's keyboard focus: a 2px ink outline, 2px outside the element.
+ * Built from the same Tailwind outline utilities the templates used to spell
+ * out, so it still goes through `--tw-outline-style` and an element that also
+ * has `focus:outline-none` (Nuxt UI's inputs and link buttons) behaves as
+ * before. Use `focus-ring-paper` on a dark (ink) background. Don't write
+ * `focus-visible:outline-*` in a template: add a variant here instead.
+ */
+@utility focus-ring {
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-(--color-ink);
+  }
+}
+
+@utility focus-ring-paper {
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-(--color-paper);
+  }
+}

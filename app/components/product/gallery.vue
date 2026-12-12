@@ -36,7 +36,7 @@ const showBadge = computed(() => isNewProduct(product))
       <li v-for="(url, index) in images" :key="url" class="w-[72px] md:w-full">
         <button
           type="button"
-          class="relative block aspect-[110/138] w-full cursor-pointer overflow-hidden border p-[3px] outline-offset-2 focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+          class="relative block aspect-[110/138] w-full cursor-pointer overflow-hidden border p-[3px] focus-ring"
           :class="
             index === activeIndex ? 'border-color-accent' : 'border-transparent'
           "

@@ -21,7 +21,7 @@ const phoneHref = computed(() =>
       <dd>
         <a
           :href="`mailto:${contact.email}`"
-          class="text-color-ink underline underline-offset-2 outline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+          class="text-color-ink underline underline-offset-2 hover:no-underline focus-ring"
         >
           {{ contact.email }}
         </a>
@@ -34,7 +34,7 @@ const phoneHref = computed(() =>
       <dd>
         <a
           :href="phoneHref"
-          class="text-color-ink underline underline-offset-2 outline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+          class="text-color-ink underline underline-offset-2 hover:no-underline focus-ring"
         >
           {{ contact.phone }}
         </a>

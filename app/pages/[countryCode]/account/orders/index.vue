@@ -105,7 +105,7 @@ useSeoMeta({ title: t('pages.account.orders.title'), robots: 'noindex' })
         >
           <NuxtLink
             :to="orderLink(order.id)"
-            class="group flex flex-col gap-3 py-6 outline-offset-2 focus-visible:outline-2 focus-visible:outline-(--color-ink) sm:flex-row sm:items-center sm:justify-between sm:gap-8"
+            class="group flex flex-col gap-3 py-6 focus-ring sm:flex-row sm:items-center sm:justify-between sm:gap-8"
           >
             <span class="flex min-w-0 flex-col gap-1">
               <span class="text-sm text-color-ink">

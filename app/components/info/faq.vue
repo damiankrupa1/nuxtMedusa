@@ -18,7 +18,7 @@ defineProps<{
       class="group border-b border-color-line"
     >
       <summary
-        class="flex cursor-pointer list-none items-start justify-between gap-6 py-4 text-sm leading-[1.6] text-color-ink outline-offset-2 focus-visible:outline-2 focus-visible:outline-(--color-ink) [&::-webkit-details-marker]:hidden"
+        class="flex cursor-pointer list-none items-start justify-between gap-6 py-4 text-sm leading-[1.6] text-color-ink focus-ring [&::-webkit-details-marker]:hidden"
       >
         <span>{{ item.question }}</span>
         <UIcon

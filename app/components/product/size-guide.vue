@@ -5,7 +5,7 @@
   >
     <button
       type="button"
-      class="cursor-pointer text-[11px] leading-[1.5] text-color-muted underline underline-offset-2 outline-offset-2 hover:text-color-ink focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+      class="cursor-pointer text-[11px] leading-[1.5] text-color-muted underline underline-offset-2 hover:text-color-ink focus-ring"
     >
       {{ $t('product.sizeGuide.link') }}
     </button>

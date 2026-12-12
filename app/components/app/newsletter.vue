@@ -55,7 +55,7 @@ const onSubmit = async () => {
               variant="none"
               :placeholder="$t('app.newsletter.emailPlaceholder')"
               :ui="{
-                base: 'p-0 rounded-none text-sm text-color-ink placeholder:text-color-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ink)',
+                base: 'p-0 rounded-none text-sm text-color-ink placeholder:text-color-ink focus-ring',
               }"
             />
           </UFormField>
