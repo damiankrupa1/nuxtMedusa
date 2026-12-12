@@ -17,7 +17,13 @@ const secondaryDepartmentLink = computed<AppLinkTarget>(() =>
     : '/store',
 )
 
-const { data: campaignSlides } = useFetchCampaignSlides()
+const { data: campaignSlides, status } = useFetchCampaignSlides()
+// A placeholder only while there is nothing to show yet and the request is in
+// flight; a loaded null still renders nothing (no stand-in content, see
+// "Payload CMS integration" in CLAUDE.md)
+const isLoading = computed(() =>
+  isLoadingWithoutData(campaignSlides.value, status.value),
+)
 const slides = computed(() => campaignSlides.value?.slides ?? null)
 const activeIndex = ref(0)
 const activeSlide = computed(() => slides.value?.[activeIndex.value] ?? null)
@@ -28,8 +34,9 @@ watch(slides, () => {
 </script>
 
 <template>
+  <HomeCampaignSkeleton v-if="isLoading" />
   <section
-    v-if="slides && activeSlide"
+    v-else-if="slides && activeSlide"
     class="flex flex-col lg:flex-row lg:h-[676px]"
   >
     <div
