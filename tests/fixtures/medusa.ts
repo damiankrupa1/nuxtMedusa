@@ -97,3 +97,99 @@ export const medusaOrderListResponse = {
   offset: 0,
   limit: 10,
 }
+
+// The payment and cart completion answers below were NOT recorded: they are
+// written from @medusajs/types 2.19 and the fields Medusa 2.19's store routes
+// return by default, with made-up ids and a fake Stripe secret.
+// tests/e2e/specs/contract/medusa-responses.spec.ts checks the real answers
+// (manual provider and an order) against the same schemas.
+
+// GET /store/payment-providers?region_id=...
+export const medusaPaymentProviderListResponse = {
+  payment_providers: [
+    { id: 'pp_system_default', is_enabled: true },
+    { id: 'pp_stripe_stripe', is_enabled: true },
+  ],
+  count: 2,
+  offset: 0,
+  limit: 20,
+}
+
+const paymentSession = {
+  id: 'payses_01KDEMO0000000000000000001',
+  amount: 264.99,
+  currency_code: 'pln',
+  provider_id: 'pp_system_default',
+  data: {},
+  context: {},
+  status: 'pending',
+  authorized_at: null,
+  payment_collection_id: 'pay_col_01KDEMO0000000000000000001',
+  metadata: null,
+  created_at: '2026-11-21T15:10:00.000Z',
+  updated_at: '2026-11-21T15:10:00.000Z',
+  deleted_at: null,
+}
+
+const paymentCollection = {
+  id: 'pay_col_01KDEMO0000000000000000001',
+  currency_code: 'pln',
+  amount: 264.99,
+  status: 'not_paid',
+}
+
+// POST /store/payment-collections/:id/payment-sessions, manual provider
+export const medusaPaymentCollectionResponse = {
+  payment_collection: {
+    ...paymentCollection,
+    payment_sessions: [paymentSession],
+  },
+}
+
+// The same with the Stripe card provider: Medusa keeps Stripe's
+// PaymentIntent as the session's data
+export const medusaStripePaymentCollectionResponse = {
+  payment_collection: {
+    ...paymentCollection,
+    payment_sessions: [
+      {
+        ...paymentSession,
+        provider_id: 'pp_stripe_stripe',
+        data: {
+          id: 'pi_0000000000000000000demo',
+          object: 'payment_intent',
+          amount: 26499,
+          currency: 'pln',
+          status: 'requires_payment_method',
+          client_secret: 'pi_0000000000000000000demo_secret_notarealsecret',
+        },
+      },
+    ],
+  },
+}
+
+// POST /store/carts/:id/complete, an order placed
+export const medusaCompletedCartResponse = {
+  type: 'order',
+  order: {
+    id: 'order_01KDEMO0000000000000000002',
+    display_id: 13,
+    status: 'pending',
+    email: 'ada@example.com',
+    currency_code: 'pln',
+    total: 264.99,
+    created_at: '2026-11-21T15:11:00.000Z',
+    updated_at: '2026-11-21T15:11:00.000Z',
+  },
+}
+
+// The same route when Medusa couldn't authorize the payment
+export const medusaFailedCartCompletionResponse = {
+  type: 'cart',
+  cart: { id: 'cart_01KDEMO0000000000000000001', completed_at: null },
+  error: {
+    message: 'Payment authorization failed',
+    name: 'Error',
+    type: 'payment_authorization_error',
+  },
+}

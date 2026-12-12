@@ -1,4 +1,4 @@
-import type { z } from 'zod'
+import { z } from '~/utils/zod'
 
 // Where the Medusa Store API is and the store's publishable key:
 // `runtimeConfig.public.medusa`, set from NUXT_PUBLIC_MEDUSA_BACKEND_URL and
@@ -41,3 +41,12 @@ export type MedusaDeepPartial<T> = T extends (infer Item)[]
 export type MedusaResponseShape<T> = {
   [K in keyof T]?: z.ZodType<MedusaDeepPartial<T[K]>>
 }
+
+/**
+ * A status field of a Medusa answer (an order's, a payment session's), checked
+ * as a plain string but typed as the SDK's union of it: Medusa's unions grow
+ * between versions, and a status the storefront doesn't know must not fail
+ * the whole answer.
+ */
+export const medusaStatus = <T extends string>() =>
+  z.string() as unknown as z.ZodType<T>
