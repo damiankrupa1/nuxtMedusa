@@ -7,6 +7,7 @@ import type {
   StoreUpdateCartLineItem,
 } from '@medusajs/types'
 import { useCartService } from '~/services/cart.service'
+import { CUSTOMER_ORDERS_CACHE_PREFIX } from '~/types/order'
 
 export const useUserCart = () => {
   const cartIdCookie = useCookie('cart_id', {
@@ -182,6 +183,8 @@ export const usePlaceOrder = () => {
       if (orderResponse.type === 'order') {
         setCartId()
         void refreshNuxtData(`cart`)
+        // A signed-in customer's order list is stale now; a guest has none
+        clearNuxtData((key) => key.startsWith(CUSTOMER_ORDERS_CACHE_PREFIX))
         data.value = orderResponse.order
         void navigateTo(
           toCountryLink(

@@ -119,6 +119,7 @@ export default defineNuxtConfig({
     '/**/categories/**': { ssr: true },
     '/**/search': { ssr: true },
     '/**/account': { ssr: true },
+    '/**/account/**': { ssr: true },
     '/**/store': { ssr: true },
     '/**/cart': { ssr: true },
     '/**/checkout': { ssr: true },

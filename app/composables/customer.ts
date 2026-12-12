@@ -1,11 +1,16 @@
 import { customerRepository } from '~/repository/customer.repository'
 import { useCustomerService } from '~/services/customer.service'
+import type { StoreOrder } from '@medusajs/types'
 import type {
   CustomerResponse,
   LoginCustomerData,
   RegisterCustomerData,
   UpdateCustomerData,
 } from '~/types/customer'
+import {
+  CUSTOMER_ORDERS_CACHE_PREFIX,
+  CUSTOMER_ORDERS_DEFAULT_LIMIT,
+} from '~/types/order'
 
 const extractErrorMessage = (err: unknown, fallback: string) => {
   const errorResponse = err as {
@@ -37,6 +42,32 @@ export const useCustomer = () => {
     customer: computed(() => customerData.value?.customer || null),
     isAuthenticated: computed(() => !!customerData.value?.customer),
   }
+}
+
+// The signed-in customer's orders, one page at a time (newest first). Per
+// visitor, so it is fetched in the server render of the account page too (the
+// repository forwards the cookie) and never on a `cdnCache` page. A signed-out
+// visitor never reaches it: the account page shows the sign-in form instead.
+// The key encodes the page; CUSTOMER_ORDERS_CACHE_PREFIX is what a new order,
+// a sign-in and a sign-out clear (the order pages share it).
+export const useFetchCustomerOrders = (page: MaybeRefOrGetter<number>) => {
+  const { fetchOrders } = customerRepository()
+  const limit = CUSTOMER_ORDERS_DEFAULT_LIMIT
+  const offset = computed(() => (Math.max(toValue(page), 1) - 1) * limit)
+
+  return useLazyAsyncData(
+    () => `${CUSTOMER_ORDERS_CACHE_PREFIX}${limit}:${offset.value}`,
+    async () => await fetchOrders({ limit, offset: offset.value }),
+  )
+}
+
+export const useFetchCustomerOrder = (orderId: string) => {
+  const { fetchOrder } = customerRepository()
+
+  return useLazyAsyncData<StoreOrder | null>(
+    `${CUSTOMER_ORDERS_CACHE_PREFIX}order:${orderId}`,
+    async () => await fetchOrder(orderId),
+  )
 }
 
 export const useRegisterCustomer = () => {

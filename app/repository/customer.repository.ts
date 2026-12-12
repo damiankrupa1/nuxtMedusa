@@ -1,10 +1,16 @@
+import type { StoreOrder } from '@medusajs/types'
 import { apiRepository } from '~/repository/api.repository'
+import { getErrorStatus } from '~/utils/http-error'
 import type {
   CustomerResponse,
   LoginCustomerData,
   RegisterCustomerData,
   UpdateCustomerData,
 } from '~/types/customer'
+import type {
+  CustomerOrderListResponse,
+  CustomerOrdersQuery,
+} from '~/types/order'
 
 export function customerRepository() {
   const { request } = apiRepository()
@@ -55,6 +61,32 @@ export function customerRepository() {
           body: data,
         }),
       )
+    },
+
+    // Like `me`, asked with the visitor's cookies (the session is HttpOnly),
+    // so a server render of the account page has the list too.
+    async fetchOrders(
+      query: CustomerOrdersQuery,
+    ): Promise<CustomerOrderListResponse> {
+      return await request(
+        requestFetch<CustomerOrderListResponse>('/api/customers/orders', {
+          query,
+        }),
+      )
+    },
+
+    // `null` when the customer has no such order, as the by-handle catalog
+    // lookups do, so the page can answer a 404 (see useNotFoundWhenMissing).
+    async fetchOrder(orderId: string): Promise<StoreOrder | null> {
+      try {
+        const { order } = await requestFetch<{ order: StoreOrder }>(
+          `/api/customers/orders/${encodeURIComponent(orderId)}`,
+        )
+        return order
+      } catch (error) {
+        if (getErrorStatus(error) === 404) return null
+        return await request(Promise.reject(error))
+      }
     },
   }
 }

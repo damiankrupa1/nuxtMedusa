@@ -137,12 +137,52 @@
       "title": "Account - Medusa Store",
       "description": "Manage your Medusa Store account",
       "loading": "Loading your account information...",
-      "heading": "My Account",
-      "name": "Name:",
-      "email": "Email:",
-      "phone": "Phone:",
-      "notProvided": "Not provided",
-      "signOut": "Sign Out"
+      "breadcrumb": "Breadcrumb",
+      "eyebrow": "YOUR ACCOUNT",
+      "heading": "My account",
+      "signedInAs": "Signed in as",
+      "signOut": "Sign out",
+      "navLabel": "Account sections",
+      "tabs": {
+        "details": "My details",
+        "orders": "Orders"
+      },
+      "details": {
+        "title": "My details",
+        "lead": "The details we use for your orders and for contacting you.",
+        "emailHint": "This is your sign-in e-mail. To change it, contact us.",
+        "save": "Save changes",
+        "saved": "Your details were saved.",
+        "error": "We could not save your details. Please try again."
+      },
+      "orders": {
+        "title": "Orders",
+        "sort": "Sort:",
+        "sortRecent": "Newest first",
+        "number": "Order #{number}",
+        "items": "Items: {count}",
+        "view": "View order",
+        "back": "All orders",
+        "loading": "Loading your orders",
+        "error": "Could not load your orders.",
+        "retry": "Try again",
+        "empty": {
+          "title": "You have no orders yet",
+          "text": "When you place an order, you will find it here.",
+          "link": "Go to the store"
+        },
+        "status": {
+          "processing": "Processing",
+          "fulfilled": "Packed",
+          "partiallyFulfilled": "Partly packed",
+          "shipped": "Shipped",
+          "partiallyShipped": "Partly shipped",
+          "delivered": "Delivered",
+          "partiallyDelivered": "Partly delivered",
+          "requiresAction": "Action required",
+          "canceled": "Canceled"
+        }
+      }
     },
     "orderConfirmed": {
       "title": "Order confirmed",

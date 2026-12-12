@@ -1,5 +1,9 @@
 import type Medusa from '@medusajs/js-sdk'
-import type { StoreCustomerResponse } from '@medusajs/types'
+import type {
+  StoreCustomerResponse,
+  StoreOrder,
+  StoreOrderListResponse,
+} from '@medusajs/types'
 import type {
   LoginCustomerData,
   RegisterCustomerData,
@@ -11,6 +15,8 @@ import {
   medusaTokenSchema,
 } from '~/types/customer'
 import { MEDUSA_RESPONSE_POLICY } from '~/types/medusa'
+import type { CustomerOrdersQuery } from '~/types/order'
+import { medusaCustomerOrderListResponseSchema } from '~/types/order'
 import { parseMedusaResponse } from '~/utils/medusa-response'
 
 const bearer = (token: string) => ({
@@ -21,6 +27,25 @@ const bearer = (token: string) => ({
 // auth.login()/auth.register() (`POST /auth/customer/emailpass[/register]`)
 const ACTOR = 'customer'
 const PROVIDER = 'emailpass'
+
+// Medusa's order list adds the items and both statuses itself, which is all
+// the list shows. The details also need what Medusa's single-order route
+// returns by default (`GET /store/orders/:id`) and what the confirmation page
+// asks for on top: the totals, the addresses, the shipping method and the
+// payments. `+` adds to Medusa's defaults instead of replacing them.
+const ORDER_DETAILS_FIELDS = [
+  '+email',
+  '+subtotal',
+  '+tax_total',
+  '+discount_total',
+  '+shipping_subtotal',
+  '*items.variant',
+  '*items.variant.product',
+  '*shipping_address',
+  '*billing_address',
+  '*shipping_methods',
+  '*payment_collections.payments',
+].join(',')
 
 // The only place on the server that knows Medusa's customer and auth calls
 // (`emailpass` for the `customer` actor, the bearer header). The handlers in
@@ -154,6 +179,46 @@ export function customerRepository(medusa: Medusa) {
       return customerAnswer(
         await medusa.store.customer.update(data, {}, bearer(token)),
       )
+    },
+
+    // The customer's own orders, newest first. Medusa filters by the token's
+    // customer, so a page of someone else's orders can't be asked for.
+    async listOrders(
+      token: string,
+      { limit, offset }: CustomerOrdersQuery,
+    ): Promise<StoreOrderListResponse> {
+      return parseMedusaResponse(
+        medusaCustomerOrderListResponseSchema,
+        await medusa.store.order.list(
+          { limit, offset, order: '-created_at' },
+          bearer(token),
+        ),
+        'order list',
+        MEDUSA_RESPONSE_POLICY.hard,
+      )
+    },
+
+    // One of the customer's orders, or `null` when the customer has no order
+    // with that id (it doesn't exist, or it is someone else's, which Medusa
+    // doesn't tell apart). Asked through the list with an `id` filter instead
+    // of `GET /store/orders/:id`: that route answers any order to whoever
+    // knows its id (the confirmation page after a guest checkout relies on
+    // it), while the list is always scoped to the token's customer.
+    async retrieveOrder(
+      token: string,
+      orderId: string,
+    ): Promise<StoreOrder | null> {
+      const answer = parseMedusaResponse(
+        medusaCustomerOrderListResponseSchema,
+        await medusa.store.order.list(
+          { id: orderId, limit: 1, fields: ORDER_DETAILS_FIELDS },
+          bearer(token),
+        ),
+        'order',
+        MEDUSA_RESPONSE_POLICY.hard,
+      )
+
+      return answer.orders.find((order) => order.id === orderId) ?? null
     },
   }
 }

@@ -137,12 +137,52 @@
       "title": "Konto - Medusa Store",
       "description": "Zarządzaj swoim kontem Medusa Store",
       "loading": "Ładowanie informacji o koncie...",
+      "breadcrumb": "Ścieżka nawigacji",
+      "eyebrow": "TWOJE KONTO",
       "heading": "Moje konto",
-      "name": "Imię i nazwisko:",
-      "email": "Email:",
-      "phone": "Telefon:",
-      "notProvided": "Nie podano",
-      "signOut": "Wyloguj się"
+      "signedInAs": "Zalogowano jako",
+      "signOut": "Wyloguj się",
+      "navLabel": "Sekcje konta",
+      "tabs": {
+        "details": "Moje dane",
+        "orders": "Zamówienia"
+      },
+      "details": {
+        "title": "Moje dane",
+        "lead": "Dane, których używamy przy zamówieniach i do kontaktu z Tobą.",
+        "emailHint": "To Twój adres do logowania. Aby go zmienić, skontaktuj się z nami.",
+        "save": "Zapisz zmiany",
+        "saved": "Twoje dane zostały zapisane.",
+        "error": "Nie udało się zapisać danych. Spróbuj ponownie."
+      },
+      "orders": {
+        "title": "Zamówienia",
+        "sort": "Sortowanie:",
+        "sortRecent": "Od najnowszych",
+        "number": "Zamówienie nr {number}",
+        "items": "Produkty: {count}",
+        "view": "Zobacz zamówienie",
+        "back": "Wszystkie zamówienia",
+        "loading": "Ładowanie zamówień",
+        "error": "Nie udało się wczytać zamówień.",
+        "retry": "Spróbuj ponownie",
+        "empty": {
+          "title": "Nie masz jeszcze zamówień",
+          "text": "Gdy złożysz zamówienie, znajdziesz je tutaj.",
+          "link": "Przejdź do sklepu"
+        },
+        "status": {
+          "processing": "W realizacji",
+          "fulfilled": "Spakowane",
+          "partiallyFulfilled": "Częściowo spakowane",
+          "shipped": "Wysłane",
+          "partiallyShipped": "Częściowo wysłane",
+          "delivered": "Dostarczone",
+          "partiallyDelivered": "Częściowo dostarczone",
+          "requiresAction": "Wymaga działania",
+          "canceled": "Anulowane"
+        }
+      }
     },
     "orderConfirmed": {
       "title": "Zamówienie potwierdzone",
