@@ -10,3 +10,40 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   vue-demi: true
+
+# Accepted audit advisories (checked, not reachable). Fix a new advisory by
+# updating the dependency first; add an id here only with the reason.
+auditConfig:
+  ignoreGhsas:
+    # node-tar (`tar` 7.x, patched only in 8.x): every advisory is about
+    # extracting or creating an archive. The only copy is
+    # @mapbox/node-pre-gyp 2.0.3 (latest; it still asks for `tar ^7.4.0`),
+    # reached through @vercel/nft <- nitropack <- nuxt. node-pre-gyp requires
+    # `tar` only inside its `install`, `package` and `testpackage` commands
+    # (lib/*.js, loaded on demand by `require('./' + command)`). @vercel/nft
+    # uses just its versioning and napi helpers while tracing files during
+    # `nuxt build`, so no archive is ever read or written, and nothing of it
+    # ships in .output. Revisit when node-pre-gyp or nft moves to tar 8.
+    - GHSA-25mm-r35j-6hgm
+    - GHSA-343g-5v7x-x325
+    - GHSA-3wwj-8j6r-q339
+    - GHSA-4pf9-5fpx-xmr6
+    - GHSA-5qxq-cgm8-6j7r
+    - GHSA-6wwr-g865-f46r
+    - GHSA-72fp-85cc-g945
+    - GHSA-7c32-79xj-j3jp
+    - GHSA-9239-v992-p74f
+    - GHSA-98v3-7xjr-fg83
+    - GHSA-9hmx-4f52-v64x
+    - GHSA-ffhw-4r4q-5cwv
+    - GHSA-gvrf-jx37-rjv5
+    - GHSA-hqgx-p3r3-2cfg
+    - GHSA-jmj2-9c5q-vw73
+    - GHSA-mhqm-9wj8-w7r4
+    - GHSA-mpg7-vg3p-wc3m
+    - GHSA-p96f-8xj2-g85p
+    - GHSA-ph3c-p786-j4rp
+    - GHSA-qv2w-fc3h-pm27
+    - GHSA-rgjp-p5j7-w36x
+    - GHSA-wpwg-r92p-fjjh
+    - GHSA-xm6h-2993-3ch9
