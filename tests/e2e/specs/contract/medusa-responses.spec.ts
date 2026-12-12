@@ -10,11 +10,19 @@ import {
   medusaTokenRefreshSchema,
   medusaTokenSchema,
 } from '~/types/customer'
+import { medusaCompleteCartResponseSchema } from '~/types/order'
+import {
+  medusaPaymentCollectionResponseSchema,
+  medusaPaymentProviderListResponseSchema,
+} from '~/types/payment'
+import { newGuestCustomer } from '~~/tests/e2e/support/checkout'
 import {
   medusaBackendUrl,
   medusaPublishableKey,
 } from '~~/tests/e2e/support/env'
 import { expect, test } from '~~/tests/e2e/support/fixtures'
+import { storeApi } from '~~/tests/e2e/support/medusa'
+import { testData } from '~~/tests/e2e/support/test-data'
 
 // The contract behind the narrow response schemas (#84): the real Medusa's
 // answers, asked directly (not through the storefront, which would answer a
@@ -116,6 +124,101 @@ test.describe(
         ),
       )
       expect(issuesOf(medusaCustomerResponseSchema, updated)).toEqual([])
+    })
+
+    test('the payment answers and the cart completion match their schemas', async ({
+      request,
+    }) => {
+      const customer = newGuestCustomer('contract')
+      const region = await storeApi(request).findRegionByCountry(
+        testData.countries.primary,
+      )
+      const get = async (path: string, params: Record<string, string>) =>
+        await json(
+          await request.get(`${medusaBackendUrl}${path}`, {
+            params,
+            headers: headers(),
+          }),
+        )
+
+      // A cart that can be completed with the manual provider, set up the
+      // way the checkout steps set it up
+      const { products } = await get('/store/products', {
+        handle: testData.products.shirt.handle,
+        region_id: region.id,
+        fields: 'id,*variants',
+      })
+      const variantId = products[0].variants[0].id
+      const { cart } = await json(
+        await post(request, '/store/carts', {
+          region_id: region.id,
+          email: customer.email,
+        }),
+      )
+      await json(
+        await post(request, `/store/carts/${cart.id}/line-items`, {
+          variant_id: variantId,
+          quantity: 1,
+        }),
+      )
+      const address = {
+        first_name: customer.firstName,
+        last_name: customer.lastName,
+        address_1: customer.address,
+        postal_code: customer.postalCode,
+        city: customer.city,
+        phone: customer.phone,
+        country_code: testData.countries.primary,
+      }
+      await json(
+        await post(request, `/store/carts/${cart.id}`, {
+          shipping_address: address,
+          billing_address: address,
+        }),
+      )
+      const { shipping_options: options } = await get(
+        '/store/shipping-options',
+        { cart_id: cart.id },
+      )
+      const option = options.find(
+        ({ name }: { name: string }) =>
+          name === testData.shippingOptions.standard.name,
+      )
+      expect(option, 'the seed has the standard delivery').toBeTruthy()
+      await json(
+        await post(request, `/store/carts/${cart.id}/shipping-methods`, {
+          option_id: option.id,
+        }),
+      )
+
+      // The calls app/repository/payment.repository.ts and cart.repository.ts
+      // make (the SDK's initiatePaymentSession() is the two POSTs)
+      const providers = await get('/store/payment-providers', {
+        region_id: region.id,
+      })
+      expect(
+        issuesOf(medusaPaymentProviderListResponseSchema, providers),
+      ).toEqual([])
+
+      const { payment_collection: created } = await json(
+        await post(request, '/store/payment-collections', { cart_id: cart.id }),
+      )
+      const collection = await json(
+        await post(
+          request,
+          `/store/payment-collections/${created.id}/payment-sessions`,
+          { provider_id: testData.paymentProviders.manual.id },
+        ),
+      )
+      expect(
+        issuesOf(medusaPaymentCollectionResponseSchema, collection),
+      ).toEqual([])
+
+      const completed = await json(
+        await post(request, `/store/carts/${cart.id}/complete`, {}),
+      )
+      expect(issuesOf(medusaCompleteCartResponseSchema, completed)).toEqual([])
+      expect(completed.type).toBe('order')
     })
   },
 )
