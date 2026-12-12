@@ -120,7 +120,10 @@ const isEmpty = computed(
           <p class="max-w-[420px] text-[13px] leading-[1.7] text-color-muted">
             {{ $t('pages.wishlist.empty.text') }}
           </p>
-          <AppButtonPrimary to="/store" trailing-icon="i-lucide-arrow-right">
+          <AppButtonPrimary
+            :to="{ name: 'countryCode-store' }"
+            trailing-icon="i-lucide-arrow-right"
+          >
             {{ $t('pages.wishlist.empty.link') }}
           </AppButtonPrimary>
         </div>

@@ -53,7 +53,10 @@ watch(slides, () => {
           {{ activeSlide.description }}
         </p>
         <div class="flex items-center gap-6">
-          <AppButtonPrimary to="/store" trailing-icon="i-lucide-arrow-right">
+          <AppButtonPrimary
+            :to="{ name: 'countryCode-store' }"
+            trailing-icon="i-lucide-arrow-right"
+          >
             {{ activeSlide.shopCtaLabel }}
           </AppButtonPrimary>
           <AppLinkButton :to="secondaryDepartmentLink">
