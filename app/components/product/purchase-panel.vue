@@ -7,6 +7,12 @@ const { product } = defineProps<{
 
 const { t } = useI18n()
 
+// The price note and the shipping time are Payload copy (ProductPageInfo,
+// #127). No static fallback: without the global, or with the optional field
+// left empty, the line is left out. It renders the same for every visitor, so
+// the page stays cacheable.
+const { data: pageInfo } = useFetchProductPageInfo()
+
 const { selectedOptions, selectedVariant, availability, setOptionValue } =
   useVariantSelection(() => product)
 
@@ -110,12 +116,11 @@ const isSaved = computed(() => wishlist.has(product.id))
         display-inline
       />
     </div>
-    <!--
-      TODO(#127): shown for every region, wrong where prices are net. Moves to
-      the ProductPageInfo Global (damiankrupa1/simple-landing-page-nuxt#28).
-    -->
-    <p class="mt-0.5 text-[10px] leading-[1.5] text-color-muted">
-      {{ $t('product.priceIncludesVat') }}
+    <p
+      v-if="pageInfo?.priceNote"
+      class="mt-0.5 text-[10px] leading-[1.5] text-color-muted"
+    >
+      {{ pageInfo.priceNote }}
     </p>
 
     <p
@@ -175,10 +180,10 @@ const isSaved = computed(() => wishlist.has(product.id))
     </div>
 
     <!--
-      Always mounted, so a change of the selected variant is announced.
-      TODO(#127): the 1–2 working days is a static promise for every product;
-      it moves to the ProductPageInfo Global
-      (damiankrupa1/simple-landing-page-nuxt#28) or a backend lead time.
+      Always mounted, so a change of the selected variant is announced. The
+      in-stock text is the Global's shipping time: a static promise for every
+      product, so a per-product lead time from the backend would replace it
+      (damiankrupa1/medusaDemo#25).
     -->
     <p
       role="status"
@@ -188,7 +193,7 @@ const isSaved = computed(() => wishlist.has(product.id))
       "
     >
       <template v-if="availability === 'inStock'">
-        {{ $t('product.availability.inStock') }}
+        {{ pageInfo?.shippingTime }}
       </template>
       <template v-else-if="availability === 'outOfStock'">
         {{ $t('product.availability.outOfStock') }}

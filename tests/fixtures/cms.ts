@@ -265,4 +265,13 @@ export const payloadGlobals = {
     productHandles: ['wool-coat', 'linen-shirt'],
     image: payloadImage,
   },
+  'product-page-info': {
+    ...payloadMeta,
+    freeShipping: 'Free delivery from 399 zł',
+    carriers: 'Courier or InPost. Choose what suits you.',
+    returns: '30 days for an easy return',
+    priceNote: 'VAT included',
+    shippingTime: 'In stock · ships in 1–2 working days',
+    _status: 'published',
+  },
 } satisfies Record<CmsGlobalSlug, unknown>

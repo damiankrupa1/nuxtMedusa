@@ -7,6 +7,7 @@ import type {
   CmsInfoPageSlug,
   CmsJournalSection,
   CmsNavigation,
+  CmsProductPageInfo,
   CmsStudioStory,
   ResolvedShopTheLook,
 } from '~/types/cms'
@@ -105,6 +106,16 @@ export const useFetchCampaignSlides = () => {
   return useCmsAsyncData<CmsCampaignSlides>(
     `cms:campaign-slides:${locale.value}`,
     async (preview) => await fetchCampaignSlides(locale.value, preview),
+  )
+}
+
+export const useFetchProductPageInfo = () => {
+  const { locale } = useI18n()
+  const { fetchProductPageInfo } = cmsRepository()
+
+  return useCmsAsyncData<CmsProductPageInfo>(
+    `cms:product-page-info:${locale.value}`,
+    async (preview) => await fetchProductPageInfo(locale.value, preview),
   )
 }
 

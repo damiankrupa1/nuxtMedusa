@@ -9,6 +9,7 @@ import type {
   CmsInfoPageSlug,
   CmsJournalSection,
   CmsNavigation,
+  CmsProductPageInfo,
   CmsShopTheLook,
   CmsStudioStory,
 } from '~/types/cms'
@@ -21,6 +22,7 @@ import {
   cmsInfoPageSchema,
   cmsJournalSectionSchema,
   cmsNavigationSchema,
+  cmsProductPageInfoSchema,
   cmsShopTheLookSchema,
   cmsStudioStorySchema,
 } from '~/types/cms'
@@ -236,6 +238,20 @@ export function cmsRepository() {
         cmsShopTheLookSchema,
         locale,
         1,
+        preview,
+      )
+    },
+    // `null` for a global with no published copy (Payload's `{}`) as well as
+    // for a failure: the product page then shows none of these lines.
+    async fetchProductPageInfo(
+      locale: string,
+      preview?: CmsPreviewRequest,
+    ): Promise<CmsProductPageInfo | null> {
+      return fetchGlobal(
+        'product-page-info',
+        cmsProductPageInfoSchema,
+        locale,
+        0,
         preview,
       )
     },
