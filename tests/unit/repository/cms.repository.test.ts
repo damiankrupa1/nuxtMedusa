@@ -35,6 +35,7 @@ describe('cms repository', () => {
     ['fetchCampaignSlides', 'campaign-slides', 'pl', 1],
     ['fetchCategoryTiles', 'category-tiles', 'pl', 1],
     ['fetchShopTheLook', 'shop-the-look', 'en', 1],
+    ['fetchProductPageInfo', 'product-page-info', 'pl', 0],
   ]
 
   it.each(fetchers)(
@@ -198,6 +199,52 @@ describe('cms repository', () => {
 
     expect(result).toBeNull()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  describe('product page info', () => {
+    it('keeps the contract fields and nulls an empty optional one', async () => {
+      fetchMock.mockResolvedValue({
+        ...payloadGlobals['product-page-info'],
+        priceNote: '',
+      })
+
+      const result = await cmsRepository().fetchProductPageInfo('pl')
+
+      expect(result).toEqual({
+        freeShipping: 'Free delivery from 399 zł',
+        carriers: 'Courier or InPost. Choose what suits you.',
+        returns: '30 days for an easy return',
+        priceNote: null,
+        shippingTime: 'In stock · ships in 1–2 working days',
+      })
+    })
+
+    it('answers null, without reporting, for a global with no published copy', async () => {
+      fetchMock.mockResolvedValue({})
+
+      expect(await cmsRepository().fetchProductPageInfo('en')).toBeNull()
+      expect(captureError).not.toHaveBeenCalled()
+    })
+
+    it('answers null and reports once a global missing a required field', async () => {
+      fetchMock.mockResolvedValue({
+        ...payloadGlobals['product-page-info'],
+        returns: null,
+      })
+
+      expect(await cmsRepository().fetchProductPageInfo('en')).toBeNull()
+      expect(await cmsRepository().fetchProductPageInfo('en')).toBeNull()
+
+      expect(captureError).toHaveBeenCalledTimes(1)
+      expect(captureError).toHaveBeenCalledWith(
+        expect.any(Error),
+        expect.objectContaining({
+          source: 'payload',
+          global: 'product-page-info',
+          type: 'invalid_response',
+        }),
+      )
+    })
   })
 
   describe('information pages', () => {

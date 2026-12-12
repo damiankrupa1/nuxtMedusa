@@ -1,6 +1,7 @@
 import { expect, test } from '~~/tests/e2e/support/fixtures'
 import { trackPageErrors } from '~~/tests/e2e/support/page-errors'
 import { priceText, testData } from '~~/tests/e2e/support/test-data'
+import { payloadGlobals } from '~~/tests/fixtures/cms'
 import type { Page } from '@playwright/test'
 
 // The product page against the e2e seed: variant selection, the price in the
@@ -9,13 +10,18 @@ import type { Page } from '@playwright/test'
 const { primary, secondary } = testData.countries
 const { coat, soldOut } = testData.products
 
+// The price note, shipping time and delivery lines are the Payload
+// ProductPageInfo global (#127), served by the local stub from the fixtures,
+// whatever the locale
+const pageInfo = payloadGlobals['product-page-info']
+
 // i18n/locales/pl.json and en.json: product.variantSelector.*,
-// product.availability.inStock, product.price.from, product.optionSelector.select
+// product.price.from, product.optionSelector.select
 const copy = {
   pl: {
     selectVariant: 'Wybierz wariant',
     addToCart: 'Dodaj do koszyka',
-    inStock: 'Dostępny · wysyłka w 1–2 dni robocze',
+    inStock: pageInfo.shippingTime,
     from: 'Od',
     sizeGroup: 'Wybierz Size',
   },
@@ -84,6 +90,29 @@ test.describe('product page', { tag: '@medusa' }, () => {
     // No image anywhere in the product (the seed has none)
     await expect(main.locator('img')).toHaveCount(0)
     expect(errors()).toEqual([])
+  })
+
+  test('shows the reassurance copy from Payload, in the server render too', async ({
+    page,
+    gotoHydrated,
+  }) => {
+    // The server render already has it: the page is shared through the CDN
+    const html = await (
+      await page.request.get(productPath(primary, coat.handle))
+    ).text()
+    ;[
+      pageInfo.priceNote,
+      pageInfo.freeShipping,
+      pageInfo.carriers,
+      pageInfo.returns,
+    ].forEach((line) => expect(html).toContain(line))
+
+    await gotoHydrated(productPath(primary, coat.handle))
+    const main = page.getByRole('main')
+    await expect(main.getByText(pageInfo.priceNote)).toBeVisible()
+    await expect(main.getByText(pageInfo.freeShipping)).toBeVisible()
+    await expect(main.getByText(pageInfo.carriers)).toBeVisible()
+    await expect(main.getByText(pageInfo.returns)).toBeVisible()
   })
 
   test('shows the price in the currency of the region in the URL', async ({

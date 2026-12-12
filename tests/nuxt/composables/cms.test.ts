@@ -10,6 +10,7 @@ import {
   useFetchFooterContent,
   useFetchJournalSection,
   useFetchNavigation,
+  useFetchProductPageInfo,
   useFetchShopTheLook,
   useFetchStudioStory,
 } from '~/composables/cms'
@@ -22,6 +23,7 @@ import type {
   CmsFooterContent,
   CmsJournalSection,
   CmsNavigation,
+  CmsProductPageInfo,
   CmsShopTheLook,
   CmsStudioStory,
   ResolvedShopTheLook,
@@ -50,6 +52,8 @@ describe('CMS composables in Nuxt', () => {
     vi.fn<(locale: string) => Promise<CmsCategoryTiles | null>>()
   const fetchShopTheLook =
     vi.fn<(locale: string) => Promise<CmsShopTheLook | null>>()
+  const fetchProductPageInfo =
+    vi.fn<(locale: string) => Promise<CmsProductPageInfo | null>>()
   const getResolvedCategoryTiles =
     vi.fn<
       (
@@ -77,7 +81,8 @@ describe('CMS composables in Nuxt', () => {
       fetchCampaignSlides,
       fetchCategoryTiles,
       fetchShopTheLook,
-    })
+      fetchProductPageInfo,
+    } as unknown as ReturnType<typeof cmsRepository>)
     vi.mocked(useCmsService).mockReturnValue({
       getResolvedCategoryTiles,
       getResolvedShopTheLook,
@@ -164,6 +169,15 @@ describe('CMS composables in Nuxt', () => {
 
     await vi.waitFor(() => expect(wrapper.text()).toBe('empty'))
     expect(fetchCampaignSlides).toHaveBeenCalledWith('pl', undefined)
+  })
+
+  it('loads the product page info through the repository', async () => {
+    fetchProductPageInfo.mockResolvedValue(null)
+
+    const wrapper = await mountComposable(useFetchProductPageInfo)
+
+    await vi.waitFor(() => expect(wrapper.text()).toBe('empty'))
+    expect(fetchProductPageInfo).toHaveBeenCalledWith('pl', undefined)
   })
 
   it('resolves category tiles through the CMS service', async () => {

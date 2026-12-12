@@ -35,6 +35,7 @@ export const CMS_GLOBAL_SLUGS = [
   'campaign-slides',
   'category-tiles',
   'shop-the-look',
+  'product-page-info',
   ...CMS_INFO_PAGE_SLUGS,
 ] as const
 
@@ -235,6 +236,39 @@ export const cmsShopTheLookSchema = z.object({
 })
 
 export type CmsShopTheLook = z.infer<typeof cmsShopTheLookSchema>
+
+// The reassurance copy of the product page (#127): the free-shipping line,
+// carriers and returns under the add-to-cart button, the price note and the
+// shipping time. Plain text, so depth 0. `priceNote` and `shippingTime` are
+// optional: leaving one empty hides its line (the note is wrong in a region
+// with net prices), and the other three are required.
+//
+// Payload answers `{}` before the first publication and after "Unpublish":
+// that is "no copy", so it parses to `null` without being reported, like a
+// missing global and like an information page. A global that has some of the
+// fields but not the required ones is a contract change, and is reported.
+const cmsProductPageInfoContentSchema = z.object({
+  freeShipping: z.string(),
+  carriers: z.string(),
+  returns: z.string(),
+  priceNote: optionalCmsText,
+  shippingTime: optionalCmsText,
+})
+
+export const cmsProductPageInfoSchema = z.union([
+  z
+    .object({
+      freeShipping: z.undefined().optional(),
+      carriers: z.undefined().optional(),
+      returns: z.undefined().optional(),
+      priceNote: z.undefined().optional(),
+      shippingTime: z.undefined().optional(),
+    })
+    .transform((): null => null),
+  cmsProductPageInfoContentSchema,
+])
+
+export type CmsProductPageInfo = z.infer<typeof cmsProductPageInfoContentSchema>
 
 // An information page (#121). One schema for all fourteen globals: they come
 // from one factory in Payload. `blockType` is the block's kind; `sizeTable`,

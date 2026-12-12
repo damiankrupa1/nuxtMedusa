@@ -96,6 +96,18 @@ What the storefront expects from Payload for the draft preview (the storefront s
 - **Type**: `CmsShopTheLook` in `app/types/cms.ts`; the resolved shape (`CmsShopTheLook & { products: StoreProduct[] }`) is `ResolvedShopTheLook` in `app/services/cms.service.ts`.
 - **Note**: Payload never stores price/stock — those always come live from the resolved Medusa products. A stale or typo'd handle just drops that product from the look instead of showing a broken price.
 
+## `ProductPageInfo` (Global) — implemented (storefront #127, Payload simple-landing-page-nuxt#28)
+
+The reassurance copy of the product page, so the free-shipping amount, the delivery promise and the VAT note are written once (owner's decision in #59).
+
+- **Slug**: `product-page-info`, fetched with `depth=0` (text only).
+- **Fields**: `freeShipping` ("Darmowa dostawa od 399 zł"), `carriers` ("Kurier lub InPost. Wybierz tak, jak lubisz."), `returns` ("30 dni na spokojny zwrot") — localized text, **required**. `priceNote` ("Cena zawiera VAT") and `shippingTime` ("Dostępny · wysyłka w 1–2 dni robocze") — localized text, **optional**: empty hides the line (the price note is wrong in a region with net prices). The help line ("Potrzebujesz pomocy? Napisz do nas") has no field: its e-mail is `footer-content`'s `contact.email`.
+- **Consumed by**: `useFetchProductPageInfo()` → `app/components/product/purchase-panel.vue` (`priceNote`, and `shippingTime` as the in-stock status line; "Chwilowo niedostępny" stays i18n, it is UI state) and `app/components/product/delivery-info.vue` (`freeShipping`, `carriers`, `returns`).
+- **Type**: `CmsProductPageInfo` in `app/types/cms.ts` (`cmsProductPageInfoSchema`).
+- **No copy**: Payload answers `{}` before the first publication and after "Unpublish". That parses to "no copy" without a Sentry event and the product page shows none of these lines (no static fallback). A global with some fields but a missing or null required one is reported as an invalid response.
+- **One text for every product and region**: the shipping time is a global promise, not a per-product lead time (damiankrupa1/medusaDemo#25), and the price note can't depend on the region's tax setting, so it must be left empty if any region shows net prices.
+- **Not covered**: the shopping-assurances bar (`app.benefits.*`) and the announcement bar (`app.header.announcement.shipping`) still repeat "399 zł" and "30 dni" from i18n; whether they read `freeShipping` from this global is an owner decision (#127).
+
 ## Information pages (14 Globals) — implemented (storefront #118, #119, #121)
 
 The copy of the footer's information pages, one Global per page from one factory in Payload (`src/globals/InfoPages.ts`, list in `src/globals/infoPageList.ts`; the full contract is in the Payload repo's `payload-backend-todo` skill, "Information pages"). The storefront keeps the **structure** (route, footer group, `status` draft/published, `toc`, `contact`) in `INFO_PAGES` (`app/utils/info-pages.ts`); Payload holds the **copy**.
