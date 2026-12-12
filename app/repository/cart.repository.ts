@@ -7,6 +7,9 @@ import type {
   StoreUpdateCartLineItem,
 } from '@medusajs/types'
 import { apiRepository } from '~/repository/api.repository'
+import { MEDUSA_RESPONSE_POLICY } from '~/types/medusa'
+import { medusaCompleteCartResponseSchema } from '~/types/order'
+import { parseMedusaResponse } from '~/utils/medusa-response'
 
 export function cartRepository() {
   const { client, request } = apiRepository()
@@ -79,8 +82,18 @@ export function cartRepository() {
       return cartResponse.cart
     },
 
+    // Checked with the hard policy (#84; schema in app/types/order.ts): an
+    // answer that is neither a placed order nor a refused payment is reported
+    // once by request() and thrown, never taken for either.
     async completeOrder(cartId: string): Promise<StoreCompleteCartResponse> {
-      return await request(client.store.cart.complete(cartId))
+      return await request(client.store.cart.complete(cartId), (answer) =>
+        parseMedusaResponse(
+          medusaCompleteCartResponseSchema,
+          answer,
+          'cart completion',
+          MEDUSA_RESPONSE_POLICY.hard,
+        ),
+      )
     },
   }
 }
