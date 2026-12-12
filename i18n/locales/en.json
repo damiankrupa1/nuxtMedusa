@@ -101,6 +101,12 @@
     },
     "home": {
       "title": "Fashion",
+      "campaign": {
+        "loading": "Loading the campaign"
+      },
+      "categories": {
+        "loading": "Loading categories"
+      },
       "newArrivals": {
         "eyebrow": "A FRESH TAKE ON EVERYDAY",
         "heading": "New, but built to last.",
