@@ -12,6 +12,7 @@ import {
   cmsInfoPageSchema,
   cmsJournalSectionSchema,
   cmsNavigationSchema,
+  cmsProductPageInfoSchema,
   cmsShopTheLookSchema,
   cmsStudioStorySchema,
 } from '~/types/cms'
@@ -37,6 +38,7 @@ const schemas = {
   'campaign-slides': cmsCampaignSlidesSchema,
   'category-tiles': cmsCategoryTilesSchema,
   'shop-the-look': cmsShopTheLookSchema,
+  'product-page-info': cmsProductPageInfoSchema,
 } satisfies Record<CmsGlobalSlug, z.ZodType>
 
 test.describe('Payload proxy: /api/cms/<slug>', () => {

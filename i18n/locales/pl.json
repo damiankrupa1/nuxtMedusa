@@ -306,15 +306,10 @@
       "show": "Pokaż zdjęcie {index} z {count}",
       "new": "Nowość"
     },
-    "priceIncludesVat": "Cena zawiera VAT",
     "availability": {
-      "inStock": "Dostępny · wysyłka w 1–2 dni robocze",
       "outOfStock": "Chwilowo niedostępny"
     },
     "delivery": {
-      "free": "Darmowa dostawa od 399 zł",
-      "carriers": "Kurier lub InPost. Wybierz tak, jak lubisz.",
-      "returns": "30 dni na spokojny zwrot",
       "help": "Potrzebujesz pomocy?",
       "helpLink": "Napisz do nas"
     },
