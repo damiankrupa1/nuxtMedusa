@@ -56,8 +56,8 @@ function reportInvalidGlobal(slug: CmsGlobalSlug, error: z.ZodError) {
   )
 }
 
-// The draft of a global, for the draft preview only (#53, "Draft preview" in
-// CLAUDE.md): from /api/preview/cms/<slug>, which is never cached, with the
+// The draft of a global, for the draft preview only (#53, see the
+// draft-preview skill): from /api/preview/cms/<slug>, which is never cached, with the
 // token in the x-preview-token header. Browser only: the server never renders
 // a draft. Without a token (the preview expired) nothing is fetched, and
 // never the published version instead, so the editor can't mistake it for

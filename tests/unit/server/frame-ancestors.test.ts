@@ -65,7 +65,7 @@ describe('frame-ancestors plugin', () => {
   it('sets the policy on an error response', () => {
     // h3's sendError and Nitro's error handler only add headers, none are
     // removed (checked against a built server, see "Security headers" in
-    // CLAUDE.md); Nitro's own handler may swap the value for a stricter one.
+    // the frontend-performance-seo skill); Nitro's own handler may swap the value for a stricter one.
     const res = request((headers, event) => {
       event.node.res.statusCode = 500
       headers['content-type'] = 'application/json'

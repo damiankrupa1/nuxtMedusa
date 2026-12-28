@@ -5,7 +5,7 @@ description: 'Tracks the Payload CMS backend contract (Collections/Globals, fiel
 
 # Payload backend TODO
 
-This repo only contains the Nuxt-side consumption layer for Payload CMS (`app/repository/cms.repository.ts`, `app/composables/cms.ts`, `app/types/cms.ts`, and on the server `server/api/cms/[slug].get.ts` plus `server/repository/payload.repository.ts`) — see "Payload CMS integration" in `CLAUDE.md`. No Payload backend is configured here. Each entry below is a Global/Collection that `cms.repository.ts` already calls and that a connected Payload instance must provide with this exact REST shape for the storefront to show that content. The storefront has no static fallback: a missing or unreachable Global means that section is not rendered.
+This repo only contains the Nuxt-side consumption layer for Payload CMS (`app/repository/cms.repository.ts`, `app/composables/cms.ts`, `app/types/cms.ts`, and on the server `server/api/cms/[slug].get.ts` plus `server/repository/payload.repository.ts`) — see the `payload-cms-integration` skill. No Payload backend is configured here. Each entry below is a Global/Collection that `cms.repository.ts` already calls and that a connected Payload instance must provide with this exact REST shape for the storefront to show that content. The storefront has no static fallback: a missing or unreachable Global means that section is not rendered.
 
 Conventions used throughout:
 
@@ -18,7 +18,7 @@ Conventions used throughout:
 
 ## Draft preview (storefront #53, Payload simple-landing-page-nuxt#20)
 
-What the storefront expects from Payload for the draft preview (the storefront side is "Draft preview" in `CLAUDE.md`). Payload implements it in `payload-cms/src/preview/previewUrl.ts`, `src/globals/preview.ts`, `src/access/globalDrafts.ts` and `src/collections/ServiceUsers.ts`; change both repos together.
+What the storefront expects from Payload for the draft preview (the storefront side is the `draft-preview` skill). Payload implements it in `payload-cms/src/preview/previewUrl.ts`, `src/globals/preview.ts`, `src/access/globalDrafts.ts` and `src/collections/ServiceUsers.ts`; change both repos together.
 
 - **Entry link** (Preview button and Live Preview pane of each Global, shown only with Payload's `STOREFRONT_URL` and `PREVIEW_SECRET`): `GET {STOREFRONT_URL}/api/preview?token=<JWT>&locale=<en|pl>&path=/&global=<slug>`. `path` must be a plain storefront path relative to the country (`/`, `/store`; letters, digits, `-`, `_`, `/`), `global` a slug (`[a-z0-9-]`), `locale` `en` or `pl`; anything else is a 400.
 - **Token**: HS256 signed with `PREVIEW_SECRET` (= the storefront's `NUXT_PAYLOAD_PREVIEW_SECRET`, at least 32 characters, or the storefront keeps the preview off), `iss: payload-cms`, `aud: storefront-preview`, claims `sub` (Payload user id), `global` and `locale` (both must equal the link's query), `iat` and `exp` with `exp - iat` at most 2 h (Payload: quantised to the hour, exactly 2 h). The storefront allows ±60 s of clock skew. A longer lifetime, another algorithm or a missing claim is a 401, never a fallback.

@@ -9,8 +9,8 @@ import {
   storedPreviewSessionSchema,
 } from '~/types/preview'
 
-// Browser-side helpers of the draft preview (#53, see "Draft preview" in
-// CLAUDE.md). None of them sends the token anywhere.
+// Browser-side helpers of the draft preview (#53, see the
+// draft-preview skill). None of them sends the token anywhere.
 
 /** The preview token handed over in the URL fragment (`#token=<JWT>`), or null. */
 export function readPreviewTokenFromHash(hash: string): string | null {

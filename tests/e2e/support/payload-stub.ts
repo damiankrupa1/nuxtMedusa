@@ -12,7 +12,7 @@ import type { CmsGlobalSlug } from '~/types/cms'
 // with the handles the Medusa seed provides) and serves one 1x1 image.
 //
 // It deliberately sends NO CORS headers, like the real Payload instance (see
-// "Payload CMS integration" in CLAUDE.md): a storefront that calls it from the
+// the payload-cms-integration skill): a storefront that calls it from the
 // browser instead of through the server/api/cms proxy gets the request
 // blocked, which is the bug the home page regression spec (#42) guards.
 

@@ -83,13 +83,16 @@ wykonuj w tym katalogu (git -C <ścieżka> ... / cd <ścieżka>) i edytuj tylko 
 katalogu, ścieżkami bezwzględnymi. Nie dotykaj głównego checkoutu ani innych worktree.
 
 NA START, zanim cokolwiek zmienisz:
-1. Przeczytaj w całości CLAUDE.md z korzenia swojego worktree.
+1. Przeczytaj w całości CLAUDE.md z korzenia swojego worktree. To krótki indeks; szczegóły
+   reguł są w skillach, wskazanych w tabeli "gdy dotykasz X, przeczytaj skill Y".
 2. Wypisz katalog .claude/skills/ i .claude/commands/ i przeczytaj SKILL.md każdego skilla,
    którego opis dotyczy Twojego zadania. Zawsze czytaj: frontend-task-workflow,
    nuxt-vue-architecture, frontend-testing, frontend-quality-review, worktree-manager
    (zasady bezpieczeństwa) oraz .claude/commands/safe-commit.md. Dla CMS/Payload także
-   payload-backend-todo i missing-cms-content; dla Medusy medusa-storefront; dla wydajności
-   i SEO frontend-performance-seo.
+   payload-cms-integration, payload-backend-todo i missing-cms-content (podgląd szkiców:
+   draft-preview); dla Medusy i sesji klienta medusa-storefront; dla repozytoriów, serwisów,
+   tras server/api i walidacji data-access-layers; dla Sentry i obsługi błędów
+   error-reporting; dla wydajności, cache CDN, nagłówków i SEO frontend-performance-seo.
 3. Przeczytaj treść issue (gh issue view <n>) i powiązane issues/PR-y.
 4. Jeśli specyfikacja jest sprzeczna z issue albo ze sobą, nie zgaduj: opisz sprzeczność
    w raporcie.
