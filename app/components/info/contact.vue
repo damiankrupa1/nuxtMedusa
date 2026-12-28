@@ -19,10 +19,7 @@ const phoneHref = computed(() =>
         {{ $t('pages.info.contact.email') }}
       </dt>
       <dd>
-        <a
-          :href="`mailto:${contact.email}`"
-          class="text-color-ink underline underline-offset-2 hover:no-underline focus-ring"
-        >
+        <a :href="`mailto:${contact.email}`" class="link-underline focus-ring">
           {{ contact.email }}
         </a>
       </dd>
@@ -32,10 +29,7 @@ const phoneHref = computed(() =>
         {{ $t('pages.info.contact.phone') }}
       </dt>
       <dd>
-        <a
-          :href="phoneHref"
-          class="text-color-ink underline underline-offset-2 hover:no-underline focus-ring"
-        >
+        <a :href="phoneHref" class="link-underline focus-ring">
           {{ contact.phone }}
         </a>
       </dd>

@@ -27,7 +27,7 @@ defineProps<{
           aria-hidden="true"
         />
       </summary>
-      <p class="pb-5 pr-10 text-[13px] leading-[1.7] text-color-muted">
+      <p class="pb-5 pr-10 copy-lead">
         {{ item.answer }}
       </p>
     </details>

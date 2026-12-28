@@ -17,18 +17,15 @@ const email = computed(() => footer.value?.contact?.email ?? null)
     <p class="text-xs leading-[1.5] text-color-ink">
       {{ $t('product.delivery.free') }}
     </p>
-    <p class="mt-1.5 text-[11px] leading-[1.5] text-color-muted">
+    <p class="mt-1.5 copy-note">
       {{ $t('product.delivery.carriers') }}
     </p>
     <p class="mt-5 text-xs leading-[1.5] text-color-ink">
       {{ $t('product.delivery.returns') }}
     </p>
-    <p v-if="email" class="mt-6 text-[11px] leading-[1.5] text-color-muted">
+    <p v-if="email" class="mt-6 copy-note">
       {{ $t('product.delivery.help') }}
-      <a
-        :href="`mailto:${email}`"
-        class="underline underline-offset-2 hover:text-color-ink focus-ring"
-      >
+      <a :href="`mailto:${email}`" class="link-underline-muted focus-ring">
         {{ $t('product.delivery.helpLink') }}
       </a>
     </p>

@@ -126,3 +126,30 @@ body {
     @apply outline-2 outline-offset-2 outline-(--color-paper);
   }
 }
+
+/*
+ * Text recipes that were spelled out in several templates (#136). Use them
+ * instead of repeating the classes; size/spacing around them (`max-w-*`,
+ * `pb-*`, `text-xs` on a link) stays in the template.
+ *
+ * - `copy-lead`: the 13px muted paragraph under a heading or an empty state.
+ * - `copy-note`: the 11px muted note (delivery, gallery and size-guide copy).
+ * - `link-underline`: an ink link that is underlined until hovered.
+ * - `link-underline-muted`: a muted link that turns ink on hover, inside a
+ *   muted `copy-note`.
+ */
+@utility copy-lead {
+  @apply text-[13px] leading-[1.7] text-color-muted;
+}
+
+@utility copy-note {
+  @apply text-[11px] leading-[1.5] text-color-muted;
+}
+
+@utility link-underline {
+  @apply text-color-ink underline underline-offset-2 hover:no-underline;
+}
+
+@utility link-underline-muted {
+  @apply text-color-muted underline underline-offset-2 hover:text-color-ink;
+}

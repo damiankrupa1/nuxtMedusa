@@ -143,10 +143,7 @@ const isSaved = computed(() => wishlist.has(product.id))
       TODO(#58): mock. The same sentence for every product; it should be a
       per-product fit note from the backend (damiankrupa1/medusaDemo#25).
     -->
-    <p
-      v-if="hasSizeOption"
-      class="mt-3.5 text-[11px] leading-[1.5] text-color-muted"
-    >
+    <p v-if="hasSizeOption" class="mt-3.5 copy-note">
       {{ $t('product.fitHint') }}
     </p>
 

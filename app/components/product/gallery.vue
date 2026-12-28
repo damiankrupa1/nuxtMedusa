@@ -89,7 +89,7 @@ const showBadge = computed(() => isNewProduct(product))
           TODO(#58): mock. Medusa images have no caption (damiankrupa1/medusaDemo#25),
           so the product title stands in for it.
         -->
-        <p class="text-[11px] leading-[1.5] text-color-muted">
+        <p class="copy-note">
           {{ product.title }}
         </p>
       </div>

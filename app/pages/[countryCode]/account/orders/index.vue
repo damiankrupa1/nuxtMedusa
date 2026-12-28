@@ -88,7 +88,7 @@ useSeoMeta({ title: t('pages.account.orders.title'), robots: 'noindex' })
       <p class="font-serif text-[32px] leading-tight text-color-ink">
         {{ $t('pages.account.orders.empty.title') }}
       </p>
-      <p class="max-w-[420px] text-[13px] leading-[1.7] text-color-muted">
+      <p class="max-w-[420px] copy-lead">
         {{ $t('pages.account.orders.empty.text') }}
       </p>
       <AppButtonPrimary to="/store" trailing-icon="i-lucide-arrow-right">
