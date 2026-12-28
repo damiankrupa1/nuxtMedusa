@@ -3,7 +3,9 @@
 // loads (#138); shown only while there is no data and the request is in
 // flight, see HomeCategories. Keep the outer sizes, paddings and gaps in step
 // with it. The real section has as many cards as the CMS lists; four is the
-// design's grid.
+// design's grid. A card has no gap between image, title and subtitle (398px):
+// the real card's `gap-[18px]` lands on AppLink's wrapper `<span>`, whose
+// only child is the link, so it adds nothing.
 </script>
 
 <template>
@@ -32,7 +34,7 @@
     </div>
 
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      <div v-for="n in 4" :key="n" class="flex flex-col gap-[18px]">
+      <div v-for="n in 4" :key="n" class="flex flex-col">
         <USkeleton aria-hidden="true" class="h-[340px] w-full rounded-none" />
         <div class="flex h-[42px] items-center">
           <USkeleton aria-hidden="true" class="h-7 w-2/3 rounded-none" />
