@@ -117,7 +117,7 @@ const isEmpty = computed(
           <p class="font-serif text-[32px] leading-tight text-color-ink">
             {{ $t('pages.wishlist.empty.title') }}
           </p>
-          <p class="max-w-[420px] text-[13px] leading-[1.7] text-color-muted">
+          <p class="max-w-[420px] copy-lead">
             {{ $t('pages.wishlist.empty.text') }}
           </p>
           <AppButtonPrimary
@@ -140,10 +140,7 @@ const isEmpty = computed(
             </li>
           </ul>
           <div class="flex justify-center pt-2.5">
-            <AppLink
-              to="/store"
-              class="text-xs text-color-ink underline underline-offset-2 hover:no-underline"
-            >
+            <AppLink to="/store" class="text-xs link-underline">
               {{ $t('pages.wishlist.discover') }}
               <span aria-hidden="true">→</span>
             </AppLink>

@@ -75,7 +75,7 @@ const displayError = computed(() => formError.value || apiError.value)
       <h2 id="account-details-heading" class="text-base text-color-ink">
         {{ $t('pages.account.details.title') }}
       </h2>
-      <p class="text-[13px] leading-[1.7] text-color-muted">
+      <p class="copy-lead">
         {{ $t('pages.account.details.lead') }}
       </p>
     </div>

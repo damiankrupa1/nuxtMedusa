@@ -5,7 +5,7 @@ description: 'How the storefront consumes Payload CMS: cms.repository.ts fetchGl
 
 # Payload CMS integration
 
-Editorial/marketing content with no commerce meaning is served by a separate Payload CMS instance: the header's `primaryNav`, the footer's help/world/legal links and contact/social details, and most of the home page (campaign hero, brands row, studio story, journal, and the Medusa-backed category-tiles/shop-the-look sections). `missing-cms-content` lists what is left. The Payload side of every global is in `payload-backend-todo`; the draft preview is in `draft-preview`.
+Editorial/marketing content with no commerce meaning is served by a separate Payload CMS instance: the header's `primaryNav`, the footer's help/world/legal links and contact/social details, most of the home page (campaign hero, brands row, studio story, journal, and the Medusa-backed category-tiles/shop-the-look sections) and the product page's reassurance copy (`product-page-info`, #127). `missing-cms-content` lists what is left. The Payload side of every global is in `payload-backend-todo`; the draft preview is in `draft-preview`.
 
 Medusa remains the only source of truth for products, prices, stock, cart and orders. Payload never duplicates that data.
 
@@ -43,6 +43,24 @@ Medusa remains the only source of truth for products, prices, stock, cart and or
 - Only fixed UI chrome that is not in the Payload contract (footer column headings, tagline, "shopping" column) stays in i18n.
 - Don't re-add a fallback in a component; fix the content in Payload.
 - The information pages (#107, #121) follow the same rule: their copy is a Payload global per page, and a page with no published copy answers 404 rather than showing stand-in text (see `frontend-performance-seo`, "Information pages").
+
+## Loading placeholder (#138)
+
+- `HomeCampaign` and `HomeCategories`, the two sections at the top of the home, show a skeleton of their final size instead of nothing, so the product grid below doesn't jump when they arrive. The skeletons are `HomeCampaignSkeleton` and `HomeCategoriesSkeleton` (`USkeleton` with `rounded-none`; `role="status"`, `aria-busy`, a label from `pages.home.*.loading`, the blocks `aria-hidden`).
+- It is not a fallback: `isLoadingWithoutData(data, status)` (`app/utils/async-data.ts`) is true only while there is **no data** and the request is `idle`/`pending`. A loaded `null` or an `error` still renders nothing.
+- Data that is kept while the status goes back to `pending` (the draft preview's key change to `<key>:preview`) keeps its section. Never test `status === 'pending'` alone.
+- Keep a skeleton's outer sizes, paddings and gaps in step with its section. Below `lg` the campaign's height follows its content, so those blocks are estimates.
+- The server render awaits these fetches, so the CDN-cached home has the sections and no skeleton. `app.config.ts` sets `motion-reduce:animate-none` on every `USkeleton`.
+- The other CMS sections (`ShopTheLook`, `Brands`, `StudioStory`, `Journal`) have no skeleton: they sit lower, so a late appearance moves less.
+- `tests/nuxt/components/home-cms-sections.test.ts` pins the states; `tests/e2e/specs/home/cms-skeleton.spec.ts` (`@medusa`) the layout shift.
+
+## Product page copy (#127)
+
+- The `product-page-info` global (`useFetchProductPageInfo()`, key `cms:product-page-info:${locale}`, depth 0) holds the price note ("Cena zawiera VAT"; optional: empty hides it where prices are net), the shipping time (optional, the in-stock status line), and the free-shipping, carriers and returns lines (required).
+- `ProductPurchasePanel` and `ProductDeliveryInfo` render it. Without the global, or with an optional field empty, the line is left out; there is no i18n copy behind it.
+- Payload's `{}` (no published copy) parses to `null` without a Sentry report, like an information page.
+- It is rendered on the server from the same published global for every visitor, so the page stays `cdnCache`.
+- The shopping-assurances bar and the announcement bar still carry their own "399 zł" in i18n (owner's decision, #127).
 
 ## Images
 

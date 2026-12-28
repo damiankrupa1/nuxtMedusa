@@ -135,7 +135,7 @@ async function handleAddToCart() {
       </span>
       <button
         type="button"
-        class="absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center text-color-accent outline-offset-2 focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+        class="absolute right-3 top-3 flex size-8 cursor-pointer items-center justify-center text-color-accent focus-ring"
         :aria-label="$t('pages.wishlist.item.remove')"
         @click="wishlist.remove(product.id)"
       >
@@ -155,7 +155,7 @@ async function handleAddToCart() {
           v-if="productLink"
           :to="productLink"
           prefetch
-          class="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ink)"
+          class="hover:underline focus-ring"
         >
           {{ product.title }}
         </NuxtLink>
@@ -187,7 +187,7 @@ async function handleAddToCart() {
           v-for="value in colorOption.values"
           :key="value.id"
           type="button"
-          class="flex size-[19px] cursor-pointer items-center justify-center rounded-full border outline-offset-2 focus-visible:outline-2 focus-visible:outline-(--color-ink) disabled:cursor-not-allowed disabled:opacity-40"
+          class="flex size-[19px] cursor-pointer items-center justify-center rounded-full border focus-ring disabled:cursor-not-allowed disabled:opacity-40"
           :class="
             selectedColor === value.value
               ? 'border-color-ink'
@@ -269,7 +269,7 @@ async function handleAddToCart() {
       </AppButtonPrimary>
       <button
         type="button"
-        class="cursor-pointer pt-1 text-center text-[10px] leading-normal text-color-muted underline outline-offset-2 hover:text-color-ink focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+        class="cursor-pointer pt-1 text-center text-[10px] leading-normal text-color-muted underline hover:text-color-ink focus-ring"
         @click="wishlist.remove(product.id)"
       >
         {{ $t('pages.wishlist.item.remove') }}

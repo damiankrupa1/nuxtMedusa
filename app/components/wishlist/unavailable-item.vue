@@ -31,7 +31,7 @@ const wishlist = useWishlist()
     <div class="mt-auto">
       <button
         type="button"
-        class="flex h-12 w-full cursor-pointer items-center justify-center border border-color-line px-6 text-xs font-medium text-color-ink outline-offset-2 hover:border-color-ink focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+        class="flex h-12 w-full cursor-pointer items-center justify-center border border-color-line px-6 text-xs font-medium text-color-ink hover:border-color-ink focus-ring"
         @click="wishlist.remove(productId)"
       >
         {{ $t('pages.wishlist.item.remove') }}

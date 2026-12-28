@@ -24,7 +24,7 @@ useSeoMeta({
   <section v-if="order" aria-labelledby="account-order-heading">
     <AppLink
       :to="{ name: 'countryCode-account-orders' }"
-      class="text-xs text-color-ink underline underline-offset-2 hover:no-underline"
+      class="text-xs link-underline"
     >
       <span aria-hidden="true">←</span>
       {{ $t('pages.account.orders.back') }}

@@ -53,7 +53,7 @@ const swatchColor = (value: string) => getSwatchColor(value)
         :aria-pressed="current === value"
         :aria-label="isColor ? value : undefined"
         :disabled="unavailable.includes(value)"
-        class="cursor-pointer outline-offset-2 focus-visible:outline-2 focus-visible:outline-(--color-ink) disabled:cursor-not-allowed"
+        class="cursor-pointer focus-ring disabled:cursor-not-allowed"
         :class="
           isColor
             ? [

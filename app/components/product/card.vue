@@ -104,7 +104,7 @@ const isSaved = computed(() => (product ? wishlist.has(product.id) : false))
     <button
       v-if="product && withSaveIcon"
       type="button"
-      class="absolute right-1.5 top-1.5 flex size-[33px] cursor-pointer items-center justify-center outline-offset-2 focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+      class="absolute right-1.5 top-1.5 flex size-[33px] cursor-pointer items-center justify-center focus-ring"
       :class="isSaved ? 'text-color-accent' : 'text-color-ink'"
       :aria-pressed="isSaved"
       :aria-label="

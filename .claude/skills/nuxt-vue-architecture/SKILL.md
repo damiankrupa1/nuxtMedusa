@@ -113,7 +113,16 @@ Every page lives under `app/pages/[countryCode]/...`; `app/pages/index.vue` is j
 ## Focus-visible styling
 
 - Never pair `focus:outline-none` on a custom-styled element without an explicit `focus-visible:*` replacement (ring/outline) — this silently breaks keyboard-focus visibility (WCAG 2.4.7) while looking fine to a mouse user, so it is easy to ship unnoticed.
+- The keyboard focus style is one utility, `focus-ring` (`@utility` in `app/assets/css/main.css`): a 2px `--color-ink` outline, 2px outside the element, on `:focus-visible`; `focus-ring-paper` is the same in `--color-paper` for ink backgrounds (the preview banner). Add it to a custom-styled link, button or summary instead of spelling out `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-ink)`, and add a variant there (not a copy in a template) when a surface needs another color. `tests/unit/styles/focus-ring.test.ts` fails on any `focus-visible:outline-*` in `app/**/*.vue`; the one allowed exception is `AppButtonPrimary`, which only replaces the color of the outline Nuxt UI's `UButton` theme already sets (tailwind-merge drops the theme's `focus-visible:outline-inverted` only for another `focus-visible:outline-*` color class, and a custom utility isn't one). The utility is built with `@apply` from the same outline utilities, so it still reads `--tw-outline-style`: on an element that also has `focus:outline-none` (Nuxt UI's `UInput`, and the neutral `link` `UButton`, so `AppLinkButton`, the newsletter input and the search input) that variable is `none` and no outline is drawn, exactly as before the utility existed. Don't "fix" it by dropping the `@apply`; remove the `focus:outline-none` on the element instead, as a deliberate visual change.
 - Nuxt UI's own theme does not apply this consistently either: `UButton`'s variants all get a `focus-visible:ring-*` compound class, but `UInput`'s `ghost`/`soft`/`none` variants currently do not. Check the actual rendered focus state for the specific variant/color you pick — don't assume a Nuxt UI component is accessible by default just because it's a shared component.
+
+## Text recipes as utilities
+
+- A text style that repeats across templates is an `@utility` in `app/assets/css/main.css`, like `focus-ring`, not a class list copied into each file (the copies drift, e.g. `leading-[1.5]` vs `leading-normal`). Current ones, each built with `@apply` from the same classes the templates used:
+  - `copy-lead` — 13px / 1.7 muted paragraph under a heading or in an empty state.
+  - `copy-note` — 11px / 1.5 muted note (delivery, gallery, size guide).
+  - `link-underline` — ink link underlined until hovered (`hover:`); `link-underline-muted` — muted link that turns ink on hover. A link inside a `group` that underlines on `group-hover:` keeps its own classes.
+- Layout, spacing and one-off size stay in the template (`max-w-[420px] copy-lead`, `text-xs link-underline`). Don't make a utility out of a plain flex row (`flex items-center justify-between`): it is already one Tailwind class group and a name says nothing more.
 
 ## Known TypeScript/Volar gotchas with `zod` + `UForm`
 
@@ -167,7 +176,7 @@ Every page lives under `app/pages/[countryCode]/...`; `app/pages/index.vue` is j
   - `stripe.repository.ts` is the Stripe.js counterpart.
   - `cms.repository.ts` is the Payload counterpart.
   - `preview.repository.ts` checks the preview token.
-- `app/utils`: pure helpers, auto-imported by Nuxt (`price`, `product`, `address`, `country`, `link`, `medusa` (the page client's config), `medusa-response`, `payment`, `percentage-diff`, `homepage`, `seo`, `structured-data`, `info-pages`, `preview`, `zod`, `http-error`), plus `capture-error` and `sentry` (see `error-reporting`).
+- `app/utils`: pure helpers, auto-imported by Nuxt (`price`, `product`, `address`, `country`, `link`, `medusa` (the page client's config), `medusa-response`, `payment`, `percentage-diff`, `homepage`, `seo`, `structured-data`, `info-pages`, `preview`, `async-data` (`isLoadingWithoutData()`, whether a section shows its loading placeholder), `zod`, `http-error`), plus `capture-error` and `sentry` (see `error-reporting`).
   - `zod` is the `z` every app schema imports.
   - `http-error` gives the status of whatever an HTTP call threw. `isTooManyRequestsError()` lets the sign-in and register forms explain a `429` (#91).
   - `seo.ts` and `medusa-response.ts` are also imported from `server/`, so they import their own dependencies explicitly.
