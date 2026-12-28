@@ -101,6 +101,12 @@
     },
     "home": {
       "title": "Fashion",
+      "campaign": {
+        "loading": "Ładowanie kampanii"
+      },
+      "categories": {
+        "loading": "Ładowanie kategorii"
+      },
       "newArrivals": {
         "eyebrow": "ŚWIEŻE SPOJRZENIE NA CODZIENNOŚĆ",
         "heading": "Nowe, ale na długo.",

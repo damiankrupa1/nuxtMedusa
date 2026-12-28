@@ -14,6 +14,11 @@ export default defineAppConfig({
         error: 'text-error-600',
       },
     },
+    // The theme's skeleton pulses without a pause; hold it still for visitors
+    // who ask for less motion (the CMS placeholders of the home page, #138).
+    skeleton: {
+      base: 'motion-reduce:animate-none',
+    },
     // Square 1px box from the design; the default --ui-border-accented ring
     // disappears on the newsletter's stone background.
     checkbox: {
