@@ -148,10 +148,7 @@ const isSaved = computed(() => wishlist.has(product.id))
       TODO(#58): mock. The same sentence for every product; it should be a
       per-product fit note from the backend (damiankrupa1/medusaDemo#25).
     -->
-    <p
-      v-if="hasSizeOption"
-      class="mt-3.5 text-[11px] leading-[1.5] text-color-muted"
-    >
+    <p v-if="hasSizeOption" class="mt-3.5 copy-note">
       {{ $t('product.fitHint') }}
     </p>
 
@@ -168,7 +165,7 @@ const isSaved = computed(() => wishlist.has(product.id))
       </AppButtonPrimary>
       <button
         type="button"
-        class="flex size-12 shrink-0 cursor-pointer items-center justify-center border border-color-line text-color-ink outline-offset-2 hover:border-color-ink focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+        class="flex size-12 shrink-0 cursor-pointer items-center justify-center border border-color-line text-color-ink hover:border-color-ink focus-ring"
         :aria-pressed="isSaved"
         :aria-label="
           isSaved ? $t('product.wishlist.remove') : $t('product.wishlist.add')

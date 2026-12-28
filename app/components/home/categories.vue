@@ -17,7 +17,7 @@ const { data: categoryTiles } = useFetchCategoryTiles()
         :eyebrow="categoryTiles.eyebrow"
         :heading="categoryTiles.heading"
       />
-      <p class="max-w-[320px] text-[13px] leading-[1.7] text-color-muted">
+      <p class="max-w-[320px] copy-lead">
         {{ categoryTiles.description }}
       </p>
     </div>

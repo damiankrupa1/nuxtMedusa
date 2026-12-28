@@ -115,7 +115,7 @@ const sections = computed(() => [
                 v-if="section.to"
                 :to="section.to"
                 :aria-current="section.active ? 'page' : undefined"
-                class="underline-offset-4 outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+                class="underline-offset-4 hover:underline focus-ring"
                 :class="
                   section.active
                     ? 'font-medium text-color-ink underline'
