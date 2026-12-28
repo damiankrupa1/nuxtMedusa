@@ -1,6 +1,6 @@
 import { PAYLOAD_LIVE_PREVIEW_MESSAGE, PREVIEW_STATUS } from '~/types/preview'
 
-// Browser side of the draft preview (#53, "Draft preview" in CLAUDE.md). The
+// Browser side of the draft preview (#53, see the draft-preview skill). The
 // entry route redirects an editor to `/pl?preview=1#token=<JWT>`; this plugin
 // takes the token out of the fragment, removes it from the address bar and,
 // once the app is ready, checks it with the server and starts the preview

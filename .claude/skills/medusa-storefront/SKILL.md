@@ -17,7 +17,7 @@ description: Implement and debug storefront functionality integrated with Medusa
 - Account for region, currency, sales channel, publication status, pagination, and product variants as required by the existing implementation.
 - Handle missing images, prices, variants, and optional product fields without crashing.
 - Keep API response types accurate. Transform API data into view models at a clear boundary when helpful.
-- Validate a Medusa answer the code relies on in its repository with `parseMedusaResponse()` (`app/utils/medusa-response.ts`, #84): a narrow `z.looseObject` schema in `app/types/<domain>.ts` with only the fields the code reads, each object `satisfies MedusaResponseShape<SdkType>`. `hard` for session, payments and orders (throws, the caller's error path reports), `soft` for displayed or routed-on data (reports once, the caller shows its existing error state). Details in "Server API routes" in root `CLAUDE.md`.
+- Validate a Medusa answer the code relies on in its repository with `parseMedusaResponse()` (`app/utils/medusa-response.ts`, #84): a narrow `z.looseObject` schema in `app/types/<domain>.ts` with only the fields the code reads, each object `satisfies MedusaResponseShape<SdkType>`. `hard` for session, payments and orders (throws, the caller's error path reports), `soft` for displayed or routed-on data (reports once, the caller shows its existing error state). Details in `data-access-layers`, "Medusa responses are validated with narrow zod schemas".
 - Ensure localized content and slugs follow the project's i18n conventions for Polish and English.
 
 ## Cart and checkout
@@ -32,10 +32,81 @@ description: Implement and debug storefront functionality integrated with Medusa
 
 ## Customer session
 
-- The customer's Medusa JWT lives only in the HttpOnly `medusa_jwt` cookie, set and read by `server/api/customers/**` through `server/utils/session-cookie.ts` (see the session contract in root `CLAUDE.md`). Never read it with JS, store it in the browser, or authenticate the browser's `useMedusaClient()` as the customer; add a server route for a new customer call instead.
-- A server render that needs the customer must forward the visitor's cookie: `fetchCustomer()` uses `useRequestFetch()`, because the global `$fetch` sends no cookies during SSR (#81). Never do that on a `cdnCache` page; `useFetchCustomer()` fetches in the browser only there.
-- The two clients have different `auth` on purpose. The page's keeps `type: 'session'` (it decides the CORS credentials mode; don't change it without a real Medusa to check against). The server's is `{ type: 'jwt', jwtTokenStorageMethod: 'nostore' }`, which is what makes the SDK's `auth.login()`/`auth.register()` in `server/repository/customer.repository.ts` safe: with `'session'` login would also open a Medusa cookie session nobody ends (#82). Never build the server client from the page client's config.
-- Logout can't revoke the token in Medusa (stateless JWT); it stays valid until its `exp`. Don't claim otherwise in UI copy or docs.
+The customer session is the JWT Medusa issues at login/register, kept in the `medusa_jwt` cookie and handled only by `server/utils/session-cookie.ts` (`getSessionToken`, `setSessionCookie`, `clearSessionCookie`; issue #78). Authenticated handlers (`me.get.ts`, `me.post.ts`) pass the token to `customerRepository()`, which sends it as `Authorization: Bearer <token>`.
+
+### Cookie attributes
+
+- `HttpOnly`, `SameSite=Lax`, `Path=/`.
+- `Max-Age` until the token's `exp` (decoded, not verified, since Medusa verifies it; 24h, Medusa's default `jwtExpiresIn`, when unreadable).
+- `Secure` when the request came over https, i.e. h3's `getRequestProtocol()`, which trusts `x-forwarded-proto: https` (Vercel's edge sets it). Local `pnpm dev`/`pnpm preview` and the e2e build run on plain http and get no `Secure`. A deployment behind a TLS proxy that doesn't send `x-forwarded-proto` would lose `Secure`.
+- Clearing uses the same attributes, so it replaces the cookie it deletes.
+
+### Nothing in the browser may read it
+
+- Never read the token with JS, store it in the browser, or authenticate the browser's `useMedusaClient()` as the customer.
+- The browser's Medusa client (`auth.type: 'session'`, kept from the former `@nuxtjs/medusa` defaults by `buildBrowserMedusaConfig()` in `app/utils/medusa.ts`) never authenticates as the customer.
+- Every customer call goes through `server/api/customers/**` (`app/repository/customer.repository.ts`). Add a server route for a new customer call instead of moving one to the browser client.
+- Customer data that the browser needs comes from `/api/customers/me`.
+
+### The server render sees the session too (#81)
+
+- During SSR the global `$fetch` sends none of the visitor's cookies, so `customerRepository().fetchCustomer()` (`app/repository/customer.repository.ts`) asks `me` through `useRequestFetch()`, which forwards the page request's headers (and is `$fetch` itself in the browser).
+- `useFetchCustomer()` (key `customer`) therefore fetches the customer in the server render of per-visitor pages (account, wishlist's guest banner), and a signed-in customer's reload shows the account, not the sign-in form.
+- On a `cdnCache` page it passes `server: false` and fetches in the browser only, because such a page must render the same for every visitor (see `frontend-performance-seo`, "Rendering and CDN cache"). A new fetcher that forwards cookies must do the same.
+- Take `useRequestFetch()` when the repository is created (in setup), not inside the async handler.
+- `tests/e2e/specs/account/session.spec.ts` (`@medusa`) checks the server-rendered account page with JavaScript off.
+
+### Login and register
+
+- Both set the cookie only after every Medusa call succeeded.
+- When a later call fails (`retrieveCustomer`; `createCustomer` or `refreshToken`), they clear the cookie, which also drops a session the browser had before. Medusa's status and message go on unchanged, reported once by the wrapper.
+- A failed first call (wrong password, existing identity) and a `400` leave the cookie alone (no `Set-Cookie`).
+- After a failed `createCustomer` Medusa keeps the auth identity without a customer, so registering that email again answers "Identity with email already exists".
+
+### `GET me`, `POST me`, logout
+
+- `GET me` answers `{ customer: null }` without a (non-empty) cookie, without asking Medusa. It also does so when Medusa refuses the token (a `401`, not reported; the cookie isn't cleared then, it expires with the token).
+- `POST me` answers `401` before reading the body or touching Medusa when the cookie is missing or empty.
+- Logout clears the cookie and does not call Medusa.
+- Logout can't revoke the token in Medusa: the customer JWT is stateless and Medusa 2.19 has no revocation route. The SDK's `auth.logout()` only ends a Medusa cookie session via `DELETE /auth/session`, which this server never opens since #82. A token copied before logout stays valid until its `exp`, 24h at most with today's backend config. Don't claim otherwise in UI copy or docs.
+- Shortening that means setting `http.jwtExpiresIn` in the Medusa backend; the cookie follows the token's `exp` by itself.
+
+### The two Medusa clients
+
+They have different `auth` on purpose.
+
+- The page's keeps `type: 'session'`. It decides the CORS credentials mode; don't change it without a real Medusa to check against.
+- The server's, `serverMedusaClient(event)` (`server/utils/medusa.ts`, typed, one client per request on `event.context`), has `auth: { type: 'jwt', jwtTokenStorageMethod: 'nostore' }` (#89).
+- That makes the SDK's `auth.login()`/`auth.register()` in `server/repository/customer.repository.ts` safe. With the page client's `type: 'session'`, `auth.login()` follows the token with `POST /auth/session`, a Medusa cookie session (`connect.sid`, kept in the backend's session store) that the server never uses and nothing ends (#82). With `'local'` storage, `auth.register()` stores the token in `localStorage` without awaiting it, an unhandled rejection on the server.
+- Never build the server client from the page client's config. `tests/unit/server/customer.repository.test.ts` and `medusa-client.test.ts` run login and register against the installed js-sdk with that config and a stubbed network (one request each, no `/auth/session`, no unhandled rejection).
+
+### `customerRepository()`
+
+- It takes the request's SDK client, `customerRepository(serverMedusaClient(event))`, never a client shared at module level. Every call made as the customer takes the token as an argument.
+- It neither catches nor reports Medusa errors: its only callers are wrapped in `defineWrappedResponseHandler()`, which already reports a Medusa error once (`source: 'server-api'`) and keeps its status and message. Reporting in the repository would double it.
+- Login and register use the SDK's `auth.login()`/`auth.register()` (`customer`/`emailpass`). A login answer that is not a token (redirect, MFA challenge, verification step) is a 500.
+- The registration token has an empty `actor_id`, which Medusa refuses for `/store/customers/me`. So register exchanges it with `refreshToken()` (the SDK's `auth.refresh()`, `POST /auth/token/refresh`) once the customer exists, and that token is the session (#45: with the registration token a new customer was signed out on the next request).
+- Its session and customer answers are validated with hard `parseMedusaResponse()` schemas (see `data-access-layers`).
+
+### The customer's orders (#123)
+
+- Routes: `GET /api/customers/orders` (`?limit`, `?offset`, a whitelist, newest first) and `GET /api/customers/orders/<orderId>`.
+  - Both answer `401` without a cookie, before the query is read or Medusa is asked.
+  - Both go through `customerRepository().listOrders()`/`retrieveOrder()` with the token.
+- Medusa's `GET /store/orders` is scoped to the token's customer. So the details are the same list with an `id` filter (limit 1), never `GET /store/orders/:id`, which answers any order to whoever knows its id (the confirmation page after a guest checkout relies on that).
+- An order that isn't the customer's is a `404`, the same as one that doesn't exist.
+- The answers are checked with the hard policy (`app/types/order.ts`). The status fields are plain strings, and `getOrderStatusKey()` (`app/utils/order.ts`) turns the three Medusa statuses into one label, an unknown one reading as "processing".
+- Medusa's list route adds `items`, `payment_status` and `fulfillment_status` itself; the details ask for the addresses, shipping method and payments on top.
+- **An order is the customer's only if the cart was linked to them.** The browser's Medusa client never authenticates as the customer, so the link comes from Medusa's `findOrCreateCustomerStep`, which attaches a cart to the registered customer whose e-mail it gets. An order placed at checkout with another e-mail is not in the account's list.
+- App side:
+  - `customerRepository().fetchOrders()/fetchOrder()` (cookie forwarded in the server render, like `me`);
+  - `useFetchCustomerOrders(page)` / `useFetchCustomerOrder(id)`;
+  - keys under `CUSTOMER_ORDERS_CACHE_PREFIX` (`orders:me:`), which a new order (`usePlaceOrder`), a sign-in, a registration and a sign-out clear, so one customer's orders never outlive their session in the page's cache.
+
+### Where the contract is pinned
+
+- `tests/unit/server/customers-routes.test.ts` pins statuses, bodies, exact `Set-Cookie` over http and https, SDK calls and Sentry events through a real h3 app. Change it there first if the session behaviour is meant to change.
+- `tests/unit/server/session-cookie.test.ts` covers the lifetime read from the token.
 
 ## Shipping and payment providers
 

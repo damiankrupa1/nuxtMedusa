@@ -9,6 +9,7 @@ import type {
   CmsInfoPageSlug,
   CmsJournalSection,
   CmsNavigation,
+  CmsProductPageInfo,
   CmsShopTheLook,
   CmsStudioStory,
 } from '~/types/cms'
@@ -21,6 +22,7 @@ import {
   cmsInfoPageSchema,
   cmsJournalSectionSchema,
   cmsNavigationSchema,
+  cmsProductPageInfoSchema,
   cmsShopTheLookSchema,
   cmsStudioStorySchema,
 } from '~/types/cms'
@@ -54,8 +56,8 @@ function reportInvalidGlobal(slug: CmsGlobalSlug, error: z.ZodError) {
   )
 }
 
-// The draft of a global, for the draft preview only (#53, "Draft preview" in
-// CLAUDE.md): from /api/preview/cms/<slug>, which is never cached, with the
+// The draft of a global, for the draft preview only (#53, see the
+// draft-preview skill): from /api/preview/cms/<slug>, which is never cached, with the
 // token in the x-preview-token header. Browser only: the server never renders
 // a draft. Without a token (the preview expired) nothing is fetched, and
 // never the published version instead, so the editor can't mistake it for
@@ -236,6 +238,20 @@ export function cmsRepository() {
         cmsShopTheLookSchema,
         locale,
         1,
+        preview,
+      )
+    },
+    // `null` for a global with no published copy (Payload's `{}`) as well as
+    // for a failure: the product page then shows none of these lines.
+    async fetchProductPageInfo(
+      locale: string,
+      preview?: CmsPreviewRequest,
+    ): Promise<CmsProductPageInfo | null> {
+      return fetchGlobal(
+        'product-page-info',
+        cmsProductPageInfoSchema,
+        locale,
+        0,
         preview,
       )
     },

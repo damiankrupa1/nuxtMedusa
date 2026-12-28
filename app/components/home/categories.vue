@@ -2,12 +2,19 @@
 // Curated feature grid, not a raw category listing — card copy/images are
 // editorial. Cards whose categoryHandle no longer resolves to a real Medusa
 // category are dropped by the CMS service, so every link is a real category.
-const { data: categoryTiles } = useFetchCategoryTiles()
+const { data: categoryTiles, status } = useFetchCategoryTiles()
+// A placeholder only while there is nothing to show yet and the request is in
+// flight; a loaded null still renders nothing (no stand-in content, see the
+// payload-cms-integration skill)
+const isLoading = computed(() =>
+  isLoadingWithoutData(categoryTiles.value, status.value),
+)
 </script>
 
 <template>
+  <HomeCategoriesSkeleton v-if="isLoading" />
   <section
-    v-if="categoryTiles"
+    v-else-if="categoryTiles"
     class="flex flex-col gap-8 px-6 py-16 md:px-16 md:py-[88px]"
   >
     <div
@@ -17,7 +24,7 @@ const { data: categoryTiles } = useFetchCategoryTiles()
         :eyebrow="categoryTiles.eyebrow"
         :heading="categoryTiles.heading"
       />
-      <p class="max-w-[320px] text-[13px] leading-[1.7] text-color-muted">
+      <p class="max-w-[320px] copy-lead">
         {{ categoryTiles.description }}
       </p>
     </div>

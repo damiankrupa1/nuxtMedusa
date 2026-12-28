@@ -5,7 +5,7 @@ description: 'Tracks the Payload CMS backend contract (Collections/Globals, fiel
 
 # Payload backend TODO
 
-This repo only contains the Nuxt-side consumption layer for Payload CMS (`app/repository/cms.repository.ts`, `app/composables/cms.ts`, `app/types/cms.ts`, and on the server `server/api/cms/[slug].get.ts` plus `server/repository/payload.repository.ts`) — see "Payload CMS integration" in `CLAUDE.md`. No Payload backend is configured here. Each entry below is a Global/Collection that `cms.repository.ts` already calls and that a connected Payload instance must provide with this exact REST shape for the storefront to show that content. The storefront has no static fallback: a missing or unreachable Global means that section is not rendered.
+This repo only contains the Nuxt-side consumption layer for Payload CMS (`app/repository/cms.repository.ts`, `app/composables/cms.ts`, `app/types/cms.ts`, and on the server `server/api/cms/[slug].get.ts` plus `server/repository/payload.repository.ts`) — see the `payload-cms-integration` skill. No Payload backend is configured here. Each entry below is a Global/Collection that `cms.repository.ts` already calls and that a connected Payload instance must provide with this exact REST shape for the storefront to show that content. The storefront has no static fallback: a missing or unreachable Global means that section is not rendered.
 
 Conventions used throughout:
 
@@ -18,7 +18,7 @@ Conventions used throughout:
 
 ## Draft preview (storefront #53, Payload simple-landing-page-nuxt#20)
 
-What the storefront expects from Payload for the draft preview (the storefront side is "Draft preview" in `CLAUDE.md`). Payload implements it in `payload-cms/src/preview/previewUrl.ts`, `src/globals/preview.ts`, `src/access/globalDrafts.ts` and `src/collections/ServiceUsers.ts`; change both repos together.
+What the storefront expects from Payload for the draft preview (the storefront side is the `draft-preview` skill). Payload implements it in `payload-cms/src/preview/previewUrl.ts`, `src/globals/preview.ts`, `src/access/globalDrafts.ts` and `src/collections/ServiceUsers.ts`; change both repos together.
 
 - **Entry link** (Preview button and Live Preview pane of each Global, shown only with Payload's `STOREFRONT_URL` and `PREVIEW_SECRET`): `GET {STOREFRONT_URL}/api/preview?token=<JWT>&locale=<en|pl>&path=/&global=<slug>`. `path` must be a plain storefront path relative to the country (`/`, `/store`; letters, digits, `-`, `_`, `/`), `global` a slug (`[a-z0-9-]`), `locale` `en` or `pl`; anything else is a 400.
 - **Token**: HS256 signed with `PREVIEW_SECRET` (= the storefront's `NUXT_PAYLOAD_PREVIEW_SECRET`, at least 32 characters, or the storefront keeps the preview off), `iss: payload-cms`, `aud: storefront-preview`, claims `sub` (Payload user id), `global` and `locale` (both must equal the link's query), `iat` and `exp` with `exp - iat` at most 2 h (Payload: quantised to the hour, exactly 2 h). The storefront allows ±60 s of clock skew. A longer lifetime, another algorithm or a missing claim is a 401, never a fallback.
@@ -95,6 +95,18 @@ What the storefront expects from Payload for the draft preview (the storefront s
 - **Consumed by**: `useFetchShopTheLook()` → `app/components/home/shop-the-look.vue`. Resolved against real Medusa products by `app/services/cms.service.ts`'s `getResolvedShopTheLook()` before reaching the composable — any handle that doesn't match a real product is dropped, and the matching `StoreProduct`s are attached as `products` for live price/total rendering.
 - **Type**: `CmsShopTheLook` in `app/types/cms.ts`; the resolved shape (`CmsShopTheLook & { products: StoreProduct[] }`) is `ResolvedShopTheLook` in `app/services/cms.service.ts`.
 - **Note**: Payload never stores price/stock — those always come live from the resolved Medusa products. A stale or typo'd handle just drops that product from the look instead of showing a broken price.
+
+## `ProductPageInfo` (Global) — implemented (storefront #127, Payload simple-landing-page-nuxt#28)
+
+The reassurance copy of the product page, so the free-shipping amount, the delivery promise and the VAT note are written once (owner's decision in #59).
+
+- **Slug**: `product-page-info`, fetched with `depth=0` (text only).
+- **Fields**: `freeShipping` ("Darmowa dostawa od 399 zł"), `carriers` ("Kurier lub InPost. Wybierz tak, jak lubisz."), `returns` ("30 dni na spokojny zwrot") — localized text, **required**. `priceNote` ("Cena zawiera VAT") and `shippingTime` ("Dostępny · wysyłka w 1–2 dni robocze") — localized text, **optional**: empty hides the line (the price note is wrong in a region with net prices). The help line ("Potrzebujesz pomocy? Napisz do nas") has no field: its e-mail is `footer-content`'s `contact.email`.
+- **Consumed by**: `useFetchProductPageInfo()` → `app/components/product/purchase-panel.vue` (`priceNote`, and `shippingTime` as the in-stock status line; "Chwilowo niedostępny" stays i18n, it is UI state) and `app/components/product/delivery-info.vue` (`freeShipping`, `carriers`, `returns`).
+- **Type**: `CmsProductPageInfo` in `app/types/cms.ts` (`cmsProductPageInfoSchema`).
+- **No copy**: Payload answers `{}` before the first publication and after "Unpublish". That parses to "no copy" without a Sentry event and the product page shows none of these lines (no static fallback). A global with some fields but a missing or null required one is reported as an invalid response.
+- **One text for every product and region**: the shipping time is a global promise, not a per-product lead time (damiankrupa1/medusaDemo#25), and the price note can't depend on the region's tax setting, so it must be left empty if any region shows net prices.
+- **Not covered**: the shopping-assurances bar (`app.benefits.*`) and the announcement bar (`app.header.announcement.shipping`) still repeat "399 zł" and "30 dni" from i18n; whether they read `freeShipping` from this global is an owner decision (#127).
 
 ## Information pages (14 Globals) — implemented (storefront #118, #119, #121)
 

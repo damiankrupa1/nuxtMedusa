@@ -11,6 +11,7 @@ import {
   cmsInfoPageSchema,
   cmsJournalSectionSchema,
   cmsNavigationSchema,
+  cmsProductPageInfoSchema,
   cmsShopTheLookSchema,
   cmsStudioStorySchema,
 } from '~/types/cms'
@@ -30,6 +31,7 @@ describe('cms global schemas', () => {
     ['campaign-slides', cmsCampaignSlidesSchema],
     ['category-tiles', cmsCategoryTilesSchema],
     ['shop-the-look', cmsShopTheLookSchema],
+    ['product-page-info', cmsProductPageInfoSchema],
   ] as const)('accept a complete %s global', (slug, schema) => {
     expect(schema.safeParse(payloadGlobals[slug]).success).toBe(true)
   })
@@ -52,6 +54,76 @@ describe('cms global schemas', () => {
     const result = cmsFooterContentSchema.safeParse({
       ...payloadGlobals['footer-content'],
       legalLinks: [{ id: 'row', label: 'Terms', url: null }],
+    })
+
+    expect(result.success).toBe(false)
+  })
+})
+
+describe('cmsProductPageInfoSchema', () => {
+  const info = payloadGlobals['product-page-info']
+
+  it('reads the contract fields only, without Payload ids and meta', () => {
+    expect(cmsProductPageInfoSchema.parse(info)).toEqual({
+      freeShipping: info.freeShipping,
+      carriers: info.carriers,
+      returns: info.returns,
+      priceNote: info.priceNote,
+      shippingTime: info.shippingTime,
+    })
+  })
+
+  it.each([
+    ['null', null],
+    ['an empty string', ''],
+    ['missing', undefined],
+  ])('reads an optional field that is %s as null', (_case, value) => {
+    const parsed = cmsProductPageInfoSchema.parse({
+      ...info,
+      priceNote: value,
+      shippingTime: value,
+    })
+
+    expect(parsed).toMatchObject({ priceNote: null, shippingTime: null })
+  })
+
+  it('reads the answer of a global with no published copy as no copy', () => {
+    expect(cmsProductPageInfoSchema.parse({})).toBeNull()
+    // Payload's own fields alone are no copy either
+    expect(
+      cmsProductPageInfoSchema.parse({
+        id: 1,
+        globalType: 'product-page-info',
+        createdAt: info.createdAt,
+        updatedAt: info.updatedAt,
+      }),
+    ).toBeNull()
+  })
+
+  it.each([['freeShipping'], ['carriers'], ['returns']] as const)(
+    'rejects a global without the required %s',
+    (field) => {
+      const result = cmsProductPageInfoSchema.safeParse({
+        ...info,
+        [field]: undefined,
+      })
+
+      expect(result.success).toBe(false)
+    },
+  )
+
+  it('rejects a required field that is null or not text', () => {
+    expect(
+      cmsProductPageInfoSchema.safeParse({ ...info, returns: null }).success,
+    ).toBe(false)
+    expect(
+      cmsProductPageInfoSchema.safeParse({ ...info, carriers: 30 }).success,
+    ).toBe(false)
+  })
+
+  it('rejects a global that has only the optional fields', () => {
+    const result = cmsProductPageInfoSchema.safeParse({
+      priceNote: info.priceNote,
     })
 
     expect(result.success).toBe(false)

@@ -22,10 +22,7 @@ const columns = ['size', 'chest', 'waist', 'hips'] as const
 <template>
   <div class="w-full overflow-x-auto">
     <table class="w-full text-left text-sm text-color-ink">
-      <caption
-        v-if="caption"
-        class="pb-3 text-left text-[13px] leading-[1.7] text-color-muted"
-      >
+      <caption v-if="caption" class="pb-3 text-left copy-lead">
         {{
           caption
         }}

@@ -35,7 +35,7 @@ const message = computed(() => {
       <p role="status">{{ message }}</p>
       <button
         type="button"
-        class="shrink-0 cursor-pointer border border-current px-3 py-1 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-paper)"
+        class="shrink-0 cursor-pointer border border-current px-3 py-1 font-medium focus-ring-paper"
         @click="exit"
       >
         {{ t('app.preview.exit') }}

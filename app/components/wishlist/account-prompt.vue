@@ -35,14 +35,14 @@ const isGuest = computed(
         <NuxtLink
           v-if="accountLink"
           :to="accountLink"
-          class="border border-color-ink px-[30px] py-[15px] text-[11px] leading-none text-color-ink outline-offset-2 hover:bg-color-ink hover:text-color-paper focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+          class="border border-color-ink px-[30px] py-[15px] text-[11px] leading-none text-color-ink hover:bg-color-ink hover:text-color-paper focus-ring"
         >
           {{ $t('pages.wishlist.account.signIn') }}
         </NuxtLink>
         <NuxtLink
           v-if="accountLink"
           :to="accountLink"
-          class="text-[11px] leading-none text-color-ink outline-offset-2 focus-visible:outline-2 focus-visible:outline-(--color-ink)"
+          class="text-[11px] leading-none text-color-ink focus-ring"
         >
           {{ $t('pages.wishlist.account.register') }}
           <span aria-hidden="true">→</span>
