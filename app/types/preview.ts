@@ -5,7 +5,7 @@ import { SUPPORTED_LOCALES } from '~/utils/locale'
 
 // Draft preview of Payload content (issue #53). The contract with Payload is
 // described in the payload-backend-todo skill; the rules that keep a draft
-// away from other visitors are in CLAUDE.md ("Draft preview").
+// away from other visitors are in the draft-preview skill.
 
 // Marks a page request as a preview (`/pl?preview=1`). Only its presence
 // counts: it switches on the preview response headers (no-store, noindex, the

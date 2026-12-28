@@ -4,8 +4,8 @@
 // category are dropped by the CMS service, so every link is a real category.
 const { data: categoryTiles, status } = useFetchCategoryTiles()
 // A placeholder only while there is nothing to show yet and the request is in
-// flight; a loaded null still renders nothing (no stand-in content, see
-// "Payload CMS integration" in CLAUDE.md)
+// flight; a loaded null still renders nothing (no stand-in content, see the
+// payload-cms-integration skill)
 const isLoading = computed(() =>
   isLoadingWithoutData(categoryTiles.value, status.value),
 )

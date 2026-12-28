@@ -2,8 +2,8 @@ import { previewRepository } from '~/repository/preview.repository'
 import type { PreviewState } from '~/types/preview'
 import { PREVIEW_QUERY_PARAM, PREVIEW_STATUS } from '~/types/preview'
 
-// State of the draft preview in this browser tab (#53, "Draft preview" in
-// CLAUDE.md). It is `off` on the server and during hydration: only
+// State of the draft preview in this browser tab (#53, see the
+// draft-preview skill). It is `off` on the server and during hydration: only
 // app/plugins/preview.client.ts starts it, once the app is ready, so the
 // server render and the hydrated markup never depend on it. The CMS
 // composables read it to pick the draft and its own cache key.
