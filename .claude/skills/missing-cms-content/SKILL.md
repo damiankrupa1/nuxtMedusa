@@ -53,3 +53,8 @@ Entries are added as each home page section is implemented.
 
 - **Needs**: 3 blog-style article cards (category, reading time, title, summary, photo) linking to full articles.
 - **Now**: `app/components/home/journal.vue` reads `useFetchJournalSection()` (Payload `JournalSection` global — a fixed-size curated list, not a paginated blog collection); the section is not rendered without data. The section still has `id="journal"`. Article `url`s still have nowhere real to point until actual article pages/routes exist — Payload only supplies the label/URL per card. The journal page (`/journal`, #107) lists the same cards (`AppJournalCard`) and is a target for `viewAllUrl`, but it is no blog either: with three curated articles it is thin, and individual article pages would need a `JournalArticles` collection.
+
+## Product page: reassurance copy — wired to Payload
+
+- **Needs**: the price note ("Cena zawiera VAT"), the shipping time ("wysyłka w 1–2 dni robocze"), and the free-shipping, carriers and returns lines under the add-to-cart button, from one place (owner's decision in #59), and a note that can be hidden where it doesn't apply.
+- **Now**: `ProductPurchasePanel` and `ProductDeliveryInfo` read `useFetchProductPageInfo()` (Payload `ProductPageInfo` global, slug `product-page-info`, #127). Without the global a line isn't rendered, and an empty optional field (`priceNote`, `shippingTime`) hides its line; there is no i18n copy behind them any more. Still open: the shopping-assurances bar and the announcement bar keep their own "399 zł" text in i18n until the owner decides whether they read `freeShipping` from this global; and the shipping time is one promise for every product, not a lead time.
