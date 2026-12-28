@@ -18,7 +18,7 @@ Errors are reported once, where they come from an external system, through `capt
   - a request that got no answer from the proxy (network, offline, abort);
   - with `type: 'invalid_response'`, a global that doesn't match its schema. It is reported once per distinct failure per server instance or page load via `shouldReportOnce()` (`app/utils/report-once.ts`), because it would otherwise repeat on every render. The event lists the zod `issues` as paths, codes and messages in `extra`, never the received content.
 - Medusa's `type: 'cart'` answer in `usePlaceOrder()`.
-- `parseMedusaResponse()`'s soft path: a Medusa answer that doesn't match its schema (`source: 'medusa'`, `type: 'invalid_response'`, `response: <label>`, the issues in `extra`), once per distinct failure via `shouldReportOnce()`, like Payload. Its hard path reports nothing itself: the handler wrapper or `request()` reports the thrown error once.
+- `parseMedusaResponse()`'s soft path: a Medusa answer that doesn't match its schema (`source: 'medusa'`, `type: 'invalid_response'`, `response: <label>`, the issues in `extra`), once per distinct failure via `shouldReportOnce()`, like Payload. Its hard path reports nothing itself: the handler wrapper or `request()` reports the thrown error once, and `request(promise, check)` tags it `type: 'invalid_response'`.
 - The draft preview's session check and draft requests that got no answer, as a new error without the token (see the `draft-preview` skill).
 - `defineWrappedResponseHandler()` for the server API routes (`source: 'server-api'`).
 

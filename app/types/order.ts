@@ -1,9 +1,11 @@
 import { z } from '~/utils/zod'
 import type {
+  StoreCompleteCartResponse,
   StoreOrder,
   StoreOrderListResponse,
   StoreOrderLineItem,
 } from '@medusajs/types'
+import { medusaStatus } from '~/types/medusa'
 import type { MedusaResponseShape } from '~/types/medusa'
 
 // The signed-in customer's orders (server/api/customers/orders/**). Medusa
@@ -45,9 +47,7 @@ export const customerOrderParamsSchema = z.object({
 // changed answer is ours to fix, so it is reported by the handler wrapper
 // and not papered over). The status fields are plain strings: Medusa's
 // unions of them grow between versions, and the account labels one it doesn't
-// know with its raw value instead of failing the whole list.
-const medusaStatus = <T extends string>() =>
-  z.string() as unknown as z.ZodType<T>
+// know with its raw value instead of failing the whole list (medusaStatus()).
 
 const medusaOrderItemSchema = z.looseObject({
   id: z.string().min(1),
@@ -84,3 +84,32 @@ export interface CustomerOrderListResponse {
   offset: number
   limit: number
 }
+
+type MedusaCompletedCart = Extract<StoreCompleteCartResponse, { type: 'order' }>
+type MedusaFailedCartCompletion = Extract<
+  StoreCompleteCartResponse,
+  { type: 'cart' }
+>
+
+// Medusa's answer to completing the cart (`POST /store/carts/:id/complete`,
+// cartRepository().completeOrder()), checked with the hard policy (#84): the
+// storefront never guesses whether an order was placed. `type: 'order'` is a
+// placed order, whose id the confirmation page is routed on; `type: 'cart'`
+// is a payment Medusa couldn't authorize, whose error message the review step
+// shows and whose type goes to Sentry. Neither the order's other fields nor
+// the returned cart are read (the cart is fetched again).
+export const medusaCompleteCartResponseSchema = z.discriminatedUnion('type', [
+  z.looseObject({
+    type: z.literal('order'),
+    order: z.looseObject({
+      id: z.string().min(1),
+    } satisfies MedusaResponseShape<StoreOrder>),
+  } satisfies MedusaResponseShape<MedusaCompletedCart>),
+  z.looseObject({
+    type: z.literal('cart'),
+    error: z.looseObject({
+      message: z.string(),
+      type: z.string(),
+    } satisfies MedusaResponseShape<MedusaFailedCartCompletion['error']>),
+  } satisfies MedusaResponseShape<MedusaFailedCartCompletion>),
+])

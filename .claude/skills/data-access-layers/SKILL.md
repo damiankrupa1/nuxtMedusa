@@ -87,7 +87,11 @@ The backend is deployed on its own, so a version drift or a changed field used t
 - Validated today:
   - the session and customer answers in `server/repository/customer.repository.ts` (hard: tokens, refresh, `customer.id`/email/names/phone; a mismatch is a 500 and no session cookie);
   - the regions in `medusaRepository().listRegions()` (soft: a mismatch is a 502 like a regions outage, never an empty list the cache would keep).
-  - Payments, the cart and the catalog are not validated yet (rest of #84).
+  - the payment answers and the cart completion, in the browser (hard; schemas in `app/types/payment.ts` and `app/types/order.ts`): `paymentRepository()`'s provider list and the payment collection a started session returns, and `cartRepository().completeOrder()`.
+    - A session needs `provider_id`, `status` and `data`. For the Stripe methods the review step confirms (`getStripePaymentMethod()`) it also needs `data.client_secret` and `data.id`, else it would look like a session that needs no payment.
+    - A completion is `type: 'order'` with `order.id`, or `type: 'cart'` with `error.message`/`error.type`; nothing else is taken for either.
+    - A hard check in the app goes through `apiRepository().request(promise, check)`: it reports the thrown error once (`source: 'medusa'`, `type: 'invalid_response'`) and rethrows it to the existing error state (the payment step's "initFailed", the review step's error).
+  - The cart itself, the order confirmation page (`orderRepository().retrieveOrder()`, display data) and the catalog are not validated yet (rest of #84).
   - Payload responses are validated too (see `payload-cms-integration`).
 - A new schema gets the four tests of `tests/unit/types/country.test.ts`: the recorded sample, an added field (passes), a missing used field, a wrong type. Recorded samples are in `tests/fixtures/medusa.ts`.
 - `tests/e2e/specs/contract/medusa-responses.spec.ts` (`@medusa`) checks the real Medusa against the schemas.

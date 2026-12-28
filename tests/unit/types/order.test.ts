@@ -5,9 +5,14 @@ import {
   CUSTOMER_ORDERS_MAX_LIMIT,
   customerOrderParamsSchema,
   customerOrdersQuerySchema,
+  medusaCompleteCartResponseSchema,
   medusaCustomerOrderListResponseSchema,
 } from '~/types/order'
-import { medusaOrderListResponse } from '~~/tests/fixtures/medusa'
+import {
+  medusaCompletedCartResponse,
+  medusaFailedCartCompletionResponse,
+  medusaOrderListResponse,
+} from '~~/tests/fixtures/medusa'
 
 // The narrow schema of Medusa's order list (#84, #123): what the account's
 // list and order page read, loose, so a field Medusa adds passes
@@ -135,4 +140,64 @@ describe('customerOrderParamsSchema', () => {
       )
     },
   )
+})
+
+describe('medusaCompleteCartResponseSchema', () => {
+  const schema = medusaCompleteCartResponseSchema
+  const completed = medusaCompletedCartResponse
+  const failed = medusaFailedCartCompletionResponse
+
+  const issuesOfCompletion = (answer: unknown) =>
+    schema
+      .safeParse(answer)
+      .error?.issues.map(({ path, code }) => [path.join('.'), code])
+
+  it.each([
+    ['a placed order', completed],
+    ['a refused payment', failed],
+  ])('accepts the sample answer for %s', (_case, answer) => {
+    expect(schema.safeParse(answer).success).toBe(true)
+  })
+
+  it('accepts fields Medusa adds, on the order, the error and the answer', () => {
+    const order = {
+      ...completed,
+      added: true,
+      order: { ...completed.order, added: true },
+    }
+    const cart = { ...failed, added: true, error: { ...failed.error, x: 1 } }
+
+    expect(schema.parse(order)).toEqual(order)
+    expect(schema.parse(cart)).toEqual(cart)
+  })
+
+  it('refuses a placed order without its id, and a refusal without its error', () => {
+    expect(issuesOfCompletion({ type: 'order', order: {} })).toEqual([
+      ['order.id', 'invalid_type'],
+    ])
+    expect(issuesOfCompletion({ type: 'order' })).toEqual([
+      ['order', 'invalid_type'],
+    ])
+    expect(issuesOfCompletion({ type: 'cart', cart: failed.cart })).toEqual([
+      ['error', 'invalid_type'],
+    ])
+    expect(
+      issuesOfCompletion({ ...failed, error: { type: failed.error.type } }),
+    ).toEqual([['error.message', 'invalid_type']])
+  })
+
+  it('refuses an answer that is neither, or fields of the wrong type', () => {
+    expect(issuesOfCompletion({ order: completed.order })).toEqual([
+      ['type', 'invalid_union'],
+    ])
+    expect(
+      issuesOfCompletion({ type: 'pending', order: completed.order }),
+    ).toEqual([['type', 'invalid_union']])
+    expect(issuesOfCompletion({ type: 'order', order: { id: 1 } })).toEqual([
+      ['order.id', 'invalid_type'],
+    ])
+    expect(
+      issuesOfCompletion({ ...failed, error: { ...failed.error, type: 1 } }),
+    ).toEqual([['error.type', 'invalid_type']])
+  })
 })
