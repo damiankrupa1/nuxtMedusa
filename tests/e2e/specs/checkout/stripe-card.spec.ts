@@ -116,31 +116,85 @@ async function fillCard(page: Page, number: string) {
 // (js.stripe.com -> hooks.stripe.com -> its test ACS page). The nesting is
 // Stripe's and has changed before, so the test page's "Complete" button is
 // looked for in every frame of the page instead of along a fixed path.
+async function findThreeDSecureButton(
+  page: Page,
+): Promise<Locator | undefined> {
+  const candidates = page
+    .frames()
+    .map((frame) => frame.locator('#test-source-authorize-3ds'))
+  const visible = await Promise.all(
+    candidates.map((candidate) =>
+      // A frame that went away while it was looked at counts as no
+      candidate.isVisible().catch(() => false),
+    ),
+  )
+  return candidates.find((_, index) => visible[index])
+}
+
+// This test failed intermittently in CI: the "Complete" button was found and
+// clicked, yet the checkout stayed on the review step for the whole timeout.
+// The likely cause (not proven, no trace is kept) is a click that lands
+// before Stripe's test page has attached its handler, which does nothing: the
+// modal stays and Stripe.js never answers. A click is therefore only trusted
+// once the modal has gone, and is repeated while it has not. The attempts are
+// sequential on purpose.
 async function completeThreeDSecureChallenge(page: Page) {
-  let completeButton: Locator | undefined
-  await expect
-    .poll(
-      async () => {
-        const candidates = page
-          .frames()
-          .map((frame) => frame.locator('#test-source-authorize-3ds'))
-        const visible = await Promise.all(
-          candidates.map((candidate) =>
-            // A frame that went away while it was looked at counts as no
-            candidate.isVisible().catch(() => false),
-          ),
-        )
-        completeButton = candidates.find((_, index) => visible[index])
-        return completeButton !== undefined
-      },
-      {
-        message:
-          "Stripe's 3D Secure test page (#test-source-authorize-3ds) did not appear",
-        timeout: STRIPE_TIMEOUT,
-      },
+  const attempts = 3
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    let completeButton: Locator | undefined
+    // eslint-disable-next-line no-await-in-loop
+    await expect
+      .poll(
+        async () => {
+          completeButton = await findThreeDSecureButton(page)
+          return completeButton !== undefined
+        },
+        {
+          message:
+            "Stripe's 3D Secure test page (#test-source-authorize-3ds) did not appear",
+          timeout: STRIPE_TIMEOUT,
+        },
+      )
+      .toBe(true)
+    // eslint-disable-next-line no-await-in-loop
+    await completeButton?.click()
+
+    // eslint-disable-next-line no-await-in-loop
+    const answered = await expect
+      .poll(async () => (await findThreeDSecureButton(page)) === undefined, {
+        timeout: 15_000,
+      })
+      .toBe(true)
+      .then(
+        () => true,
+        () => false,
+      )
+    if (answered) return
+  }
+  throw new Error(
+    `Stripe's 3D Secure test page was still open after ${attempts} clicks on "Complete"`,
+  )
+}
+
+// Same wait as waitForConfirmation(), but a failure says where the checkout
+// stopped: the review step's alerts carry the app's or Stripe's own message
+// (no trace is kept, see below), which is what tells a payment that Stripe
+// refused from one that never got an answer.
+async function waitForConfirmationOrExplain(page: Page) {
+  try {
+    return await waitForConfirmation(page, country, STRIPE_TIMEOUT)
+  } catch (error) {
+    const alerts = await page
+      .getByRole('main')
+      .getByRole('alert')
+      .allInnerTexts()
+      .catch(() => [])
+    const { pathname, search } = new URL(page.url())
+    throw new Error(
+      `The order was not placed after the 3D Secure challenge; at ${pathname}${search}, alerts: ${JSON.stringify(alerts.filter(Boolean))}`,
+      { cause: error },
     )
-    .toBe(true)
-  await completeButton?.click()
+  }
 }
 
 // No trace: it would keep Stripe's API traffic, the PaymentIntent's
@@ -260,7 +314,7 @@ test.describe(
       await placeOrderButton(page).click()
       await completeThreeDSecureChallenge(page)
 
-      const orderId = await waitForConfirmation(page, country, STRIPE_TIMEOUT)
+      const orderId = await waitForConfirmationOrExplain(page)
       await expectPlacedOrder(storeApi(request), {
         orderId,
         cartId,
