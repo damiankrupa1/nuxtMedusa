@@ -109,21 +109,26 @@ body {
 
 /*
  * The storefront's keyboard focus: a 2px ink outline, 2px outside the element.
- * Built from the same Tailwind outline utilities the templates used to spell
- * out, so it still goes through `--tw-outline-style` and an element that also
- * has `focus:outline-none` (Nuxt UI's inputs and link buttons) behaves as
- * before. Use `focus-ring-paper` on a dark (ink) background. Don't write
+ * Nuxt UI's inputs have `focus:outline-none`, which sets `--tw-outline-style:
+ * none`, and `outline-2` alone only reads that variable, so the ring was
+ * invisible on the newsletter and search inputs. Two things fix that here:
+ * `outline-solid`, and the doubled `:focus-visible`, which raises the
+ * specificity above `.focus\:outline-none:focus` (the utilities have the same
+ * specificity and `focus-ring` is emitted before it, so it would lose).
+ * Use `focus-ring-paper` on a dark (ink) background. Don't write
  * `focus-visible:outline-*` in a template: add a variant here instead.
+ * `tests/unit/styles/focus-ring.test.ts` pins both, and the e2e spec
+ * `accessibility/focus.spec.ts` checks the computed outline in Chromium.
  */
 @utility focus-ring {
-  &:focus-visible {
-    @apply outline-2 outline-offset-2 outline-(--color-ink);
+  &:focus-visible:focus-visible {
+    @apply outline-2 outline-offset-2 outline-solid outline-(--color-ink);
   }
 }
 
 @utility focus-ring-paper {
-  &:focus-visible {
-    @apply outline-2 outline-offset-2 outline-(--color-paper);
+  &:focus-visible:focus-visible {
+    @apply outline-2 outline-offset-2 outline-solid outline-(--color-paper);
   }
 }
 
