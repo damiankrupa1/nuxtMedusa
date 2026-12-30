@@ -35,6 +35,22 @@ describe('focus ring', () => {
     expect(css).toMatch(/@utility focus-ring-paper \{/)
   })
 
+  // Nuxt UI's inputs carry `focus:outline-none` (`--tw-outline-style: none`);
+  // without a solid style and a specificity above its own the ring is drawn
+  // with style none, i.e. not at all (the newsletter and search inputs, seen in
+  // Chromium). The cascade itself is checked in `accessibility/focus.spec.ts`.
+  it('forces a solid outline that beats focus:outline-none', () => {
+    const css = readFileSync(`${appDirectory}assets/css/main.css`, 'utf8')
+
+    ;['focus-ring', 'focus-ring-paper'].forEach((name) => {
+      const block = css.match(
+        new RegExp(`@utility ${name} \\{[^}]*\\}[^}]*\\}`),
+      )
+      expect(block?.[0], name).toContain('&:focus-visible:focus-visible')
+      expect(block?.[0], name).toContain('outline-solid')
+    })
+  })
+
   it('has no template that spells out the outline (use focus-ring)', () => {
     const offenders = templates.filter((path) =>
       /focus-visible:outline-/.test(
