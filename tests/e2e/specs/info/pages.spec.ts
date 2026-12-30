@@ -27,7 +27,7 @@ test.describe('information pages', () => {
   })
 
   INFO_PAGES.filter((page) => hasCopy(page.slug)).forEach((page) => {
-    test(`${page.path} answers 200 with one h1 and the draft gate`, async ({
+    test(`${page.path} answers 200 with one h1 and no noindex`, async ({
       request,
     }) => {
       const response = await request.get(`/${country}${page.path}`)
@@ -35,10 +35,8 @@ test.describe('information pages', () => {
       expect(response.status()).toBe(200)
       const html = await response.text()
       expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
-      // Every page is a draft until the owner has reviewed it
-      expect(html).toMatch(/<meta name="robots" content="noindex, follow"/)
-      expect(html).not.toContain('rel="canonical"')
-      expect(html).not.toContain('"FAQPage"')
+      // Every page is published, so none carries the draft's robots meta
+      expect(html).not.toMatch(/<meta name="robots" content="noindex/)
     })
   })
 

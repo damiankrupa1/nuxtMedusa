@@ -8,6 +8,7 @@ import {
   toCountryCodes,
   toCountryPath,
 } from '~/utils/seo'
+import { INFO_PAGES } from '~/utils/info-pages'
 
 describe('seo utils', () => {
   describe('getHreflang', () => {
@@ -152,6 +153,7 @@ describe('seo utils', () => {
         ],
         categories: [{ handle: 'pants' }],
         collections: [{ handle: 'summer sale' }],
+        infoPagePaths: [],
       })
 
       expect(urls).toEqual([
@@ -174,7 +176,7 @@ describe('seo utils', () => {
       ])
     })
 
-    it('leaves out the information pages while they are drafts', () => {
+    it('lists the published information pages by default', () => {
       const urls = buildCatalogSitemapUrls({
         countryCodes: ['pl'],
         products: [],
@@ -182,7 +184,11 @@ describe('seo utils', () => {
         collections: [],
       })
 
-      expect(urls).toEqual([{ loc: '/pl' }, { loc: '/pl/store' }])
+      expect(urls).toEqual([
+        { loc: '/pl' },
+        { loc: '/pl/store' },
+        ...INFO_PAGES.map((page) => ({ loc: `/pl${page.path}` })),
+      ])
     })
 
     it('lists the published information pages of every country', () => {

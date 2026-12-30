@@ -16,9 +16,9 @@ import {
   isIndexableInfoPage,
 } from '~/utils/info-pages'
 
-const published = (page: InfoPage): InfoPage => ({
+const asDraft = (page: InfoPage): InfoPage => ({
   ...page,
-  status: INFO_PAGE_STATUS.published,
+  status: INFO_PAGE_STATUS.draft,
 })
 
 const parse = (slug: keyof typeof payloadInfoPages) =>
@@ -67,28 +67,29 @@ describe('information pages', () => {
   })
 
   describe('draft gate', () => {
-    it('keeps every page a draft until the owner has reviewed it', () => {
+    it('publishes every page (the owner has decided)', () => {
       INFO_PAGES.forEach((page) => {
-        expect(page.status, page.id).toBe(INFO_PAGE_STATUS.draft)
+        expect(page.status, page.id).toBe(INFO_PAGE_STATUS.published)
       })
     })
 
-    it('marks a draft noindex and leaves it out of the sitemap', () => {
-      const draft = getInfoPage('returns')
-
-      expect(isIndexableInfoPage(draft)).toBe(false)
-      expect(getInfoPageRobots(draft)).toBe('noindex, follow')
-      expect(getIndexableInfoPagePaths([draft])).toEqual([])
-      expect(getIndexableInfoPagePaths()).toEqual([])
-    })
-
     it('indexes a published page and lists it in the sitemap', () => {
-      const page = published(getInfoPage('returns'))
+      const page = getInfoPage('returns')
 
       expect(isIndexableInfoPage(page)).toBe(true)
       expect(getInfoPageRobots(page)).toBeUndefined()
-      expect(getIndexableInfoPagePaths([page, getInfoPage('faq')])).toEqual([
-        '/help/returns',
+      expect(getIndexableInfoPagePaths()).toEqual(
+        INFO_PAGES.map((infoPage) => infoPage.path),
+      )
+    })
+
+    it('marks a draft noindex and leaves it out of the sitemap', () => {
+      const draft = asDraft(getInfoPage('returns'))
+
+      expect(isIndexableInfoPage(draft)).toBe(false)
+      expect(getInfoPageRobots(draft)).toBe('noindex, follow')
+      expect(getIndexableInfoPagePaths([draft, getInfoPage('faq')])).toEqual([
+        '/help/faq',
       ])
     })
   })
