@@ -49,6 +49,7 @@ description: Review frontend changes for correctness, maintainability, accessibi
 - Is logic duplicated or unnecessarily abstracted?
 - Were dependencies added without need?
 - Are naming and repository conventions followed?
+- Does a change to documented behaviour edit the matching line in `CLAUDE.md` or the skill that holds the rule (and its code comments that point at it)? A rule that is pinned by a test names the test instead of describing the behaviour twice.
 
 ## Findings format
 
