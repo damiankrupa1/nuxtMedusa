@@ -85,12 +85,12 @@ test.describe('information pages with regions', { tag: '@medusa' }, () => {
     ).toBeVisible()
   })
 
-  test('stay out of the sitemap while they are drafts', async ({ request }) => {
+  test('are listed in the sitemap, being published', async ({ request }) => {
     const sitemap = await (await request.get('/sitemap.xml')).text()
 
     expect(sitemap).toContain('<loc>')
     INFO_PAGES.forEach((page) => {
-      expect(sitemap).not.toContain(`${page.path}</loc>`)
+      expect(sitemap).toContain(`${page.path}</loc>`)
     })
   })
 })
