@@ -91,7 +91,7 @@ The footer's help, "Świat Fashion" and legal pages.
 - A page reads its global with `useInfoPage()`, then awaits `ready` and calls `notFoundWhenMissing()` like the by-handle pages.
 - A page whose global has no published copy answers 404, without a Sentry report. Payload answers `{}` before the first publication, after "Unpublish", and for the four legal pages until the owner writes them.
 - A `?preview` request or an active draft preview never 404s on that, so an unpublished page can still be previewed.
-- A `draft` is `noindex, follow`, has no canonical/hreflang and is not in the sitemap. Switching a page to `published` gives it all three through `useInfoPage()` and `buildCatalogSitemapUrls()`, and a page with questions its `FAQPage` JSON-LD.
+- All 14 pages are `published` (the owner's decision): indexable, canonical/hreflang, in the sitemap through `useInfoPage()` and `buildCatalogSitemapUrls()`, and a page with questions has its `FAQPage` JSON-LD. A `draft` would be `noindex, follow`, with no canonical/hreflang and out of the sitemap. The sitemap does not check that Payload has the copy, and a page without copy answers 404, so publish the copy before the page is crawled.
 - Switch `status` only for a page whose copy is published in Payload.
 - The footer links are the owner's data in `footer-content` (`helpLinks`, `worldLinks`, `legalLinks`), not code. A link to a page without copy leads to a 404, so enter a link when its copy is published.
 

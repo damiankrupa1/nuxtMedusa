@@ -10,21 +10,23 @@ import type { FaqEntry, InfoPage, InfoPageId } from '~/types/info-page'
 // fallback), and the footer link itself is the owner's data in Payload's
 // `footer-content`.
 //
-// Every page is a draft until the owner has reviewed it: `noindex` and not in
-// the sitemap (getInfoPageRobots, getIndexableInfoPagePaths). Switch `status`
-// to INFO_PAGE_STATUS.published once its copy is final, so a page that is
-// published here must also have published copy in Payload.
+// Every page is published (the owner's decision): indexable, canonical and in
+// the sitemap (getInfoPageRobots, getIndexableInfoPagePaths). A page keeps
+// INFO_PAGE_STATUS.draft (`noindex`, out of the sitemap) only while its copy is
+// not final. The sitemap lists every published page whether or not Payload has
+// its copy yet, and a page without copy answers 404, so publish the copy in
+// Payload before the page is crawled.
 //
 // TODO(owner): have the returns and complaints copy, and the four legal
-// pages, reviewed by a lawyer before publishing them; the placeholders
-// ("…uzupełnimy wkrótce") in Payload mark the facts still missing.
+// pages, reviewed by a lawyer; the placeholders ("…uzupełnimy wkrótce") in
+// Payload mark the facts still missing.
 export const INFO_PAGES: InfoPage[] = [
   {
     id: 'shippingAndPayments',
     slug: 'info-shipping',
     path: '/help/shipping-and-payments',
     group: INFO_PAGE_GROUP.help,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
     toc: true,
     contact: true,
   },
@@ -33,7 +35,7 @@ export const INFO_PAGES: InfoPage[] = [
     slug: 'info-returns',
     path: '/help/returns',
     group: INFO_PAGE_GROUP.help,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
     toc: true,
     contact: true,
   },
@@ -42,7 +44,7 @@ export const INFO_PAGES: InfoPage[] = [
     slug: 'info-size-guide',
     path: '/help/size-guide',
     group: INFO_PAGE_GROUP.help,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
     contact: true,
   },
   {
@@ -50,7 +52,7 @@ export const INFO_PAGES: InfoPage[] = [
     slug: 'info-track-order',
     path: '/help/track-order',
     group: INFO_PAGE_GROUP.help,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
     contact: true,
   },
   {
@@ -58,7 +60,7 @@ export const INFO_PAGES: InfoPage[] = [
     slug: 'info-faq',
     path: '/help/faq',
     group: INFO_PAGE_GROUP.help,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
     contact: true,
   },
   {
@@ -66,28 +68,28 @@ export const INFO_PAGES: InfoPage[] = [
     slug: 'info-about',
     path: '/about',
     group: INFO_PAGE_GROUP.world,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
   },
   {
     id: 'studio',
     slug: 'info-studio',
     path: '/studio',
     group: INFO_PAGE_GROUP.world,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
   },
   {
     id: 'journal',
     slug: 'info-journal',
     path: '/journal',
     group: INFO_PAGE_GROUP.world,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
   },
   {
     id: 'materialsAndCare',
     slug: 'info-materials',
     path: '/materials-and-care',
     group: INFO_PAGE_GROUP.world,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
     toc: true,
   },
   {
@@ -95,14 +97,14 @@ export const INFO_PAGES: InfoPage[] = [
     slug: 'info-careers',
     path: '/careers',
     group: INFO_PAGE_GROUP.world,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
   },
   {
     id: 'terms',
     slug: 'info-terms',
     path: '/terms',
     group: INFO_PAGE_GROUP.legal,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
     toc: true,
     contact: true,
   },
@@ -111,7 +113,7 @@ export const INFO_PAGES: InfoPage[] = [
     slug: 'info-privacy',
     path: '/privacy',
     group: INFO_PAGE_GROUP.legal,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
     toc: true,
     contact: true,
   },
@@ -120,7 +122,7 @@ export const INFO_PAGES: InfoPage[] = [
     slug: 'info-cookies',
     path: '/cookies',
     group: INFO_PAGE_GROUP.legal,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
     toc: true,
   },
   {
@@ -128,7 +130,7 @@ export const INFO_PAGES: InfoPage[] = [
     slug: 'info-accessibility',
     path: '/accessibility',
     group: INFO_PAGE_GROUP.legal,
-    status: INFO_PAGE_STATUS.draft,
+    status: INFO_PAGE_STATUS.published,
     contact: true,
   },
 ]
